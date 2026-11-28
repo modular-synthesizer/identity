@@ -13,7 +13,15 @@ export type RegistrationsEffect =
       completionTokenHash: string;
       completionTokenExpiresAt: Date;
     }
-  | { type: 'registrations.preRegistration.delete'; id: string }
+  /**
+   * Deletes the pre-registration if its completion token is still this one: consuming it
+   * twice (two concurrent completions) aborts the second.
+   */
+  | {
+      type: 'registrations.preRegistration.consume';
+      id: string;
+      completionTokenHash: string;
+    }
   /** One attempt less on the current code (never below zero). */
   | { type: 'registrations.code.attemptFailed'; id: string }
   /** `code` is the clear code: the only effect that carries it, to put it in the mail. */

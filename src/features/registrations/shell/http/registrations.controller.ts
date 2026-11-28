@@ -9,6 +9,7 @@ import {
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
+  ApiConflictResponse,
   ApiCreatedResponse,
   ApiNoContentResponse,
   ApiOkResponse,
@@ -70,6 +71,7 @@ export class RegistrationsController {
   @ApiUnauthorizedResponse({
     description: '`registration/invalid-completion-token`',
   })
+  @ApiConflictResponse({ description: '`account/username-taken`' })
   complete(
     @Headers('authorization') authorization: string | undefined,
     @Body({ schema: completeDto }) body: CompleteDto,

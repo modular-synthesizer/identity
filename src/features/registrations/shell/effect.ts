@@ -7,6 +7,7 @@ import { runAccountsEffect } from '../../accounts/shell/effect.js';
 import { runSessionsEffect } from '../../sessions/shell/effect.js';
 import type { RegistrationsEffect } from '../core/data/Effect.type.js';
 import { preRegistrations } from './db/preRegistrations.table.js';
+import { registrationProblems } from './http/registration.errors.js';
 import { ConfirmationCodeMail } from './mail/confirmationCode.mail.js';
 
 /** Runs the effects a registrations process decided. */
@@ -43,11 +44,25 @@ export class RegistrationsEffects {
           })
           .where(eq(preRegistrations.id, effect.id));
         return;
-      case 'registrations.preRegistration.delete':
-        await tx
+      case 'registrations.preRegistration.consume': {
+        const consumed = await tx
           .delete(preRegistrations)
-          .where(eq(preRegistrations.id, effect.id));
+          .where(
+            and(
+              eq(preRegistrations.id, effect.id),
+              eq(
+                preRegistrations.completionTokenHash,
+                effect.completionTokenHash,
+              ),
+            ),
+          )
+          .returning({ id: preRegistrations.id });
+        // Consumed by a concurrent request: abort, which rolls the transaction back.
+        if (consumed.length === 0) {
+          throw registrationProblems['invalid-completion-token']();
+        }
         return;
+      }
       case 'registrations.code.attemptFailed':
         // Decremented in SQL, so that concurrent attempts are all counted.
         await tx

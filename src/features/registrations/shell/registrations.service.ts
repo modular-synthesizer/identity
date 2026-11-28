@@ -4,7 +4,12 @@ import { eq } from 'drizzle-orm';
 import { randomBytes } from 'node:crypto';
 import { Clock } from '../../../clock/clock.js';
 import type { Database } from '../../../database/database.module.js';
-import { normalizeEmail } from '../../accounts/core/shared/identifiers.js';
+import {
+  normalizeEmail,
+  normalizeUsername,
+} from '../../accounts/core/shared/identifiers.js';
+import { accounts } from '../../accounts/shell/db/accounts.table.js';
+import { accountProblems } from '../../accounts/shell/http/account.errors.js';
 import { hashPassword } from '../../accounts/shell/crypto/password.js';
 import { toAccountDto } from '../../accounts/shell/http/account.dto.js';
 import { newId } from '../../shared/shell/ids.js';
@@ -29,6 +34,8 @@ import type {
   CompletionDto,
   ConfirmationDto,
 } from './http/registrations.dto.js';
+
+const completionProblems = { ...registrationProblems, ...accountProblems };
 
 /**
  * Each use case follows the same steps: read what the process needs, draw the secrets,
@@ -93,10 +100,15 @@ export class RegistrationsService {
       .where(
         eq(preRegistrations.completionTokenHash, hashSecret(completionToken)),
       );
+    const [taken] = await this.db
+      .select({ id: accounts.id })
+      .from(accounts)
+      .where(eq(accounts.usernameNormalized, normalizeUsername(body.username)));
     const sessionToken = generateSecretToken();
 
     const decision = complete(
       preRegistration,
+      { usernameTaken: taken !== undefined },
       {
         username: body.username,
         passwordHash: await hashPassword(body.password),
@@ -108,7 +120,7 @@ export class RegistrationsService {
       },
       this.clock.now(),
     );
-    if (!decision.ok) throw registrationProblems[decision.error]();
+    if (!decision.ok) throw completionProblems[decision.error]();
 
     await this.effects.runAll(decision.effects);
     return {

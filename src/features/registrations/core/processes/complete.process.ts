@@ -9,6 +9,9 @@ import type { PreRegistration } from '../data/PreRegistration.type.js';
 
 export type CompletionProfile = { username: string; passwordHash: string };
 
+/** What the shell found out about existing accounts. */
+export type CompletionConflicts = { usernameTaken: boolean };
+
 /** Fresh identifiers drawn by the shell. */
 export type CompletionSecrets = {
   accountId: string;
@@ -16,29 +19,45 @@ export type CompletionSecrets = {
   sessionTokenHash: string;
 };
 
+export type CompleteError = 'invalid-completion-token' | 'username-taken';
+
 export type CompleteFct = (
   /** The pre-registration whose completion token was presented, if any. */
   preRegistration: PreRegistration | undefined,
+  conflicts: CompletionConflicts,
   profile: CompletionProfile,
   secrets: CompletionSecrets,
   now: Date,
 ) => Decision<
   RegistrationsEffect,
   { account: Account; session: Session },
-  'invalid-completion-token'
+  CompleteError
 >;
 
 /**
- * Creates the account, closes the pre-registration and signs the user in: the shell runs
- * the three effects in one transaction. Token expiry and username conflicts: lot 5.
+ * Consumes the completion token, creates the account and signs the user in; the shell
+ * runs the three effects in one transaction.
+ * - The token must exist and be unexpired (one hour after the confirmation).
+ * - A taken username (case ignored) is refused without consuming the token, so the user
+ *   can retry with another one.
+ * - Consuming comes first: if a concurrent request consumed the token meanwhile, the
+ *   shell aborts before creating anything.
  */
 export const complete: CompleteFct = (
   preRegistration,
+  conflicts,
   profile,
   secrets,
   now,
 ) => {
-  if (!preRegistration) return refuse('invalid-completion-token');
+  if (
+    !preRegistration?.completionTokenHash ||
+    !preRegistration.completionTokenExpiresAt ||
+    preRegistration.completionTokenExpiresAt <= now
+  ) {
+    return refuse('invalid-completion-token');
+  }
+  if (conflicts.usernameTaken) return refuse('username-taken');
 
   const account: Account = {
     id: secrets.accountId,
@@ -56,8 +75,12 @@ export const complete: CompleteFct = (
   );
 
   return accept({ account, session }, [
+    {
+      type: 'registrations.preRegistration.consume',
+      id: preRegistration.id,
+      completionTokenHash: preRegistration.completionTokenHash,
+    },
     { type: 'accounts.account.create', account },
-    { type: 'registrations.preRegistration.delete', id: preRegistration.id },
     { type: 'sessions.session.create', session },
   ]);
 };
