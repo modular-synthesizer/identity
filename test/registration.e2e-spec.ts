@@ -2,9 +2,8 @@ import { eq } from 'drizzle-orm';
 import { accounts } from '../src/features/accounts/shell/db/accounts.table.js';
 import { preRegistrations } from '../src/features/registrations/shell/db/preRegistrations.table.js';
 import { sessions } from '../src/features/sessions/shell/db/sessions.table.js';
+import { codeSentTo as codeIn } from './helpers/register.js';
 import { createTestApp, type TestApp } from './helpers/test-app.js';
-
-const CODE_IN_MAIL = /\b([0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4})\b/;
 
 describe('registration: happy path', () => {
   let t: TestApp;
@@ -25,12 +24,7 @@ describe('registration: happy path', () => {
     return t.app.inject({ method: 'POST', url: '/registrations', payload: { email } });
   }
 
-  function codeSentTo(email: string): string {
-    const mail = t.mailbox.assertSent({ to: email });
-    const match = mail.text?.match(CODE_IN_MAIL);
-    if (!match) throw new Error(`no code in the mail sent to ${email}:\n${mail.text}`);
-    return match[1];
-  }
+  const codeSentTo = (email: string) => codeIn(t, email);
 
   async function confirm(email: string, code: string) {
     return t.app.inject({
