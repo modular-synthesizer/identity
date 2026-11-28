@@ -1,5 +1,5 @@
 import type { Account } from '../../../accounts/core/data/Account.type.js';
-import { normalizeUsername } from '../../../accounts/core/shared/identifiers.js';
+import { storeProfile } from '../../../accounts/core/shared/profile.js';
 import type { Session } from '../../../sessions/core/data/Session.type.js';
 import { openSession } from '../../../sessions/core/shared/session.js';
 import type { Decision } from '../../../shared/core/data/Decision.type.js';
@@ -62,8 +62,7 @@ export const complete: CompleteFct = (
   const account: Account = {
     id: secrets.accountId,
     email: preRegistration.email,
-    username: profile.username,
-    usernameNormalized: normalizeUsername(profile.username),
+    ...storeProfile({ username: profile.username }),
     passwordHash: profile.passwordHash,
     registrationNoticeSentAt: null,
     createdAt: now,
