@@ -1,12 +1,11 @@
 import { Body, Controller, Get, Patch, UseGuards } from '@nestjs/common';
 import {
-  ApiBadRequestResponse,
   ApiBearerAuth,
-  ApiConflictResponse,
   ApiOkResponse,
+  ApiOperation,
   ApiTags,
-  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import { ApiProblemResponse } from '../../../../problem/problem.openapi.js';
 import type { Session } from '../../../sessions/core/data/Session.type.js';
 import {
   CurrentSession,
@@ -23,26 +22,34 @@ import {
 @ApiTags('accounts')
 @ApiBearerAuth()
 @UseGuards(SessionGuard)
-@ApiUnauthorizedResponse({ description: '`session/unauthenticated`' })
+@ApiProblemResponse(401, ['session/unauthenticated'])
 @Controller('accounts')
 export class AccountsController {
   constructor(private readonly accounts: AccountsService) {}
 
   /** The account of the signed-in user. */
   @Get('me')
+  @ApiOperation({ summary: 'Returns the account of the signed-in user' })
   @ApiOkResponse({ standardSchema: accountDto })
-  me(@CurrentSession() session: Session): Promise<AccountDto> {
+  getMyAccount(@CurrentSession() session: Session): Promise<AccountDto> {
     return this.accounts.get(session.accountId);
   }
 
   /** Changes the profile of the signed-in user. Fields left out are kept. */
   @Patch('me')
-  @ApiOkResponse({ standardSchema: accountDto })
-  @ApiBadRequestResponse({
-    description: '`request/invalid` (including for email or password)',
+  @ApiOperation({
+    summary: 'Changes the profile of the signed-in user',
+    description:
+      'Fields left out are kept. The email and the password cannot be changed here.',
   })
-  @ApiConflictResponse({ description: '`account/username-taken`' })
-  updateProfile(
+  @ApiOkResponse({ standardSchema: accountDto })
+  @ApiProblemResponse(
+    400,
+    ['request/invalid'],
+    '`request/invalid` (including for email or password)',
+  )
+  @ApiProblemResponse(409, ['account/username-taken'])
+  updateMyProfile(
     @CurrentSession() session: Session,
     @Body({ schema: updateProfileDto }) body: UpdateProfileDto,
   ): Promise<AccountDto> {

@@ -1,16 +1,7 @@
 import { HttpException } from '@nestjs/common';
+import type { ProblemDetails } from './problem.openapi.js';
 
-/** Body of an `application/problem+json` response (RFC 9457), plus our stable `code`. */
-export interface ProblemDetails {
-  type: string;
-  title: string;
-  status: number;
-  /** Stable, machine-readable identifier the front relies on, e.g. `registration/invalid-code`. */
-  code: string;
-  detail?: string;
-  /** Per-field errors, for invalid requests. */
-  errors?: { path: string; message: string }[];
-}
+export type { ProblemDetails };
 
 /**
  * The one exception the service throws on purpose. Anything else reaching the filter is

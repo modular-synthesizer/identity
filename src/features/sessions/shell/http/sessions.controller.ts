@@ -8,13 +8,13 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import {
-  ApiBadRequestResponse,
   ApiBearerAuth,
   ApiCreatedResponse,
   ApiNoContentResponse,
+  ApiOperation,
   ApiTags,
-  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import { ApiProblemResponse } from '../../../../problem/problem.openapi.js';
 import type { Session } from '../../core/data/Session.type.js';
 import { SessionsService } from '../sessions.service.js';
 import {
@@ -32,9 +32,14 @@ export class SessionsController {
 
   /** Signs in with an email and a password. */
   @Post()
+  @ApiOperation({ summary: 'Signs in with an email and a password' })
   @ApiCreatedResponse({ standardSchema: sessionDto })
-  @ApiBadRequestResponse({ description: '`request/invalid`' })
-  @ApiUnauthorizedResponse({ description: '`session/invalid-credentials`' })
+  @ApiProblemResponse(400, ['request/invalid'])
+  @ApiProblemResponse(
+    401,
+    ['session/invalid-credentials'],
+    '`session/invalid-credentials`: the same for an unknown email and a wrong password.',
+  )
   signIn(@Body({ schema: signInDto }) body: SignInDto): Promise<SessionDto> {
     return this.sessions.signIn(body.email, body.password);
   }
@@ -44,8 +49,13 @@ export class SessionsController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @UseGuards(SessionGuard)
   @ApiBearerAuth()
-  @ApiNoContentResponse()
-  @ApiUnauthorizedResponse({ description: '`session/unauthenticated`' })
+  @ApiOperation({
+    summary: 'Signs out the current device',
+    description:
+      'Its token stops working at once; other devices stay signed in.',
+  })
+  @ApiNoContentResponse({ description: 'Signed out.' })
+  @ApiProblemResponse(401, ['session/unauthenticated'])
   async signOut(@CurrentSession() session: Session): Promise<void> {
     await this.sessions.signOut(session);
   }

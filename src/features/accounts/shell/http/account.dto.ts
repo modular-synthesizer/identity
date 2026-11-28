@@ -2,12 +2,14 @@ import { z } from 'zod';
 import type { Account } from '../../core/data/Account.type.js';
 
 /** An account as the API exposes it: never its password hash. */
-export const accountDto = z.object({
-  id: z.uuid(),
-  email: z.email(),
-  username: z.string(),
-  createdAt: z.iso.datetime(),
-});
+export const accountDto = z
+  .object({
+    id: z.uuid(),
+    email: z.email(),
+    username: z.string(),
+    createdAt: z.iso.datetime(),
+  })
+  .meta({ id: 'Account' });
 
 export type AccountDto = z.infer<typeof accountDto>;
 

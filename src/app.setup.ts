@@ -8,6 +8,7 @@ import {
   invalidRequest,
   ProblemDetailsFilter,
 } from './problem/problem.filter.js';
+import { documentProblems } from './problem/problem.openapi.js';
 
 /** Everything `main.ts` and the tests apply to the application, so they run the same app. */
 export function configureApp(app: NestNodeApplication): NestNodeApplication {
@@ -24,13 +25,28 @@ export function configureApp(app: NestNodeApplication): NestNodeApplication {
   const document = new DocumentBuilder()
     .setTitle('identity')
     .setDescription(
-      'Registration, sign-in, sessions and profile of Synple users.',
+      'Registration, sign-in, sessions and profile of Synple users. ' +
+        'Every error is an RFC 9457 `application/problem+json` body (`Problem`), ' +
+        'whose `code` is stable.',
     )
     .setVersion('1')
-    .addBearerAuth()
+    .addBearerAuth({
+      type: 'http',
+      scheme: 'bearer',
+      // Opaque random tokens, only their hash is stored: not JWTs.
+      bearerFormat: undefined,
+      description:
+        'A session token (from `POST /sessions` or the completion), or, on ' +
+        '`POST /registrations/completion` only, the completion token.',
+    })
     .build();
   SwaggerModule.setup('docs', app, () =>
-    SwaggerModule.createDocument(app, document),
+    documentProblems(
+      SwaggerModule.createDocument(app, document, {
+        // Generated clients name their functions after these: `signIn`, not `SessionsController_signIn`.
+        operationIdFactory: (_controller, method) => method,
+      }),
+    ),
   );
 
   return app;

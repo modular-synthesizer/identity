@@ -171,6 +171,11 @@ describe('registration: happy path', () => {
     );
     const completion = document.paths['/registrations/completion'].post;
     expect(JSON.stringify(completion.requestBody)).toContain('"username"');
-    expect(JSON.stringify(completion.responses['201'])).toContain('"account"');
+    expect(JSON.stringify(completion.responses['201'])).toContain(
+      '#/components/schemas/Completion',
+    );
+    expect(document.components.schemas.Completion.properties).toHaveProperty(
+      'account',
+    );
   });
 });

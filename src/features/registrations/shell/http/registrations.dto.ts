@@ -5,29 +5,43 @@ import {
   profileDto,
 } from '../../../accounts/shell/http/account.dto.js';
 import { sessionDto } from '../../../sessions/shell/http/session.dto.js';
+import { emailInput } from '../../../shared/shell/http/email.dto.js';
 
 export const preRegisterDto = z.strictObject({
-  email: z.string().trim().pipe(z.email()),
+  email: emailInput,
 });
 
 export const confirmDto = z.strictObject({
-  email: z.string().trim().pipe(z.email()),
-  /** As shown in the mail (`XXXX-XXXX`); case and dashes don't matter. */
-  code: z.string().min(1).max(32),
+  email: emailInput,
+  code: z
+    .string()
+    .min(1)
+    .max(32)
+    .describe(
+      'As shown in the mail (`XXXX-XXXX`); case and dashes do not matter.',
+    ),
 });
 
-export const confirmationDto = z.object({
-  /** To send as `Authorization: Bearer <completionToken>` on completion. */
-  completionToken: z.string(),
-  expiresAt: z.iso.datetime(),
-});
+export const confirmationDto = z
+  .object({
+    completionToken: z
+      .string()
+      .describe(
+        'To send as `Authorization: Bearer <completionToken>` on completion. Single use.',
+      ),
+    expiresAt: z.iso.datetime(),
+  })
+  .meta({ id: 'Confirmation' });
 
 export const completeDto = z.strictObject({
   ...profileDto.shape,
   password: passwordDto,
 });
 
-export const completionDto = sessionDto.extend({ account: accountDto });
+/** The session opened by the completion, and the account it created. */
+export const completionDto = sessionDto
+  .extend({ account: accountDto })
+  .meta({ id: 'Completion' });
 
 export type PreRegisterDto = z.infer<typeof preRegisterDto>;
 export type ConfirmDto = z.infer<typeof confirmDto>;

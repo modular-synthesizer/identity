@@ -8,6 +8,7 @@ import {
 } from '@nestjs/common';
 import type { HttpAdapterHost } from '@nestjs/core';
 import type { StandardSchemaV1 } from '@standard-schema/spec';
+import { describeError } from '../logging/redact.js';
 import {
   ProblemException,
   type ProblemDetails,
@@ -44,9 +45,7 @@ export class ProblemDetailsFilter implements ExceptionFilter {
         code,
       };
     }
-    this.logger.error(
-      exception instanceof Error ? exception.stack : String(exception),
-    );
+    this.logger.error(describeError(exception));
     return {
       type: problemType('internal/error'),
       title: 'Internal server error',

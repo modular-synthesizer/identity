@@ -7,16 +7,14 @@ import {
   Post,
 } from '@nestjs/common';
 import {
-  ApiBadRequestResponse,
   ApiBearerAuth,
-  ApiConflictResponse,
   ApiCreatedResponse,
   ApiNoContentResponse,
   ApiOkResponse,
-  ApiServiceUnavailableResponse,
+  ApiOperation,
   ApiTags,
-  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
+import { ApiProblemResponse } from '../../../../problem/problem.openapi.js';
 import { bearerToken } from '../../../shared/shell/http/bearer.js';
 import { RegistrationsService } from '../registrations.service.js';
 import {
@@ -40,13 +38,21 @@ export class RegistrationsController {
   /** Starts a registration: mails a confirmation code to the address. */
   @Post()
   @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({
+    summary: 'Starts a registration',
+    description:
+      'Mails a confirmation code to the address, or, if it already has an account, ' +
+      'a mail saying so. At most one mail a minute per address.',
+  })
   @ApiNoContentResponse({
     description: 'Always, whether the email is known or not.',
   })
-  @ApiBadRequestResponse({ description: '`request/invalid`' })
-  @ApiServiceUnavailableResponse({
-    description: '`mailer/unavailable`: nothing was saved, retry.',
-  })
+  @ApiProblemResponse(400, ['request/invalid'])
+  @ApiProblemResponse(
+    503,
+    ['mailer/unavailable'],
+    '`mailer/unavailable`: nothing was saved, retry.',
+  )
   async preRegister(
     @Body({ schema: preRegisterDto }) body: PreRegisterDto,
   ): Promise<void> {
@@ -56,11 +62,18 @@ export class RegistrationsController {
   /** Trades the mailed code for a completion token. */
   @Post('confirmation')
   @HttpCode(HttpStatus.OK)
-  @ApiOkResponse({ standardSchema: confirmationDto })
-  @ApiBadRequestResponse({
+  @ApiOperation({
+    summary: 'Confirms the email with the mailed code',
     description:
-      '`request/invalid`, `registration/invalid-code`, `registration/code-expired`, `registration/code-exhausted`',
+      'The code is valid 15 minutes and allows 10 attempts. Returns a completion token, valid 1 hour.',
   })
+  @ApiOkResponse({ standardSchema: confirmationDto })
+  @ApiProblemResponse(400, [
+    'request/invalid',
+    'registration/invalid-code',
+    'registration/code-expired',
+    'registration/code-exhausted',
+  ])
   confirm(
     @Body({ schema: confirmDto }) body: ConfirmDto,
   ): Promise<ConfirmationDto> {
@@ -70,12 +83,15 @@ export class RegistrationsController {
   /** Creates the account and signs the user in. */
   @Post('completion')
   @ApiBearerAuth()
-  @ApiCreatedResponse({ standardSchema: completionDto })
-  @ApiBadRequestResponse({ description: '`request/invalid`' })
-  @ApiUnauthorizedResponse({
-    description: '`registration/invalid-completion-token`',
+  @ApiOperation({
+    summary: 'Creates the account and signs the user in',
+    description:
+      'Authenticated with the completion token. A refused completion leaves the token usable.',
   })
-  @ApiConflictResponse({ description: '`account/username-taken`' })
+  @ApiCreatedResponse({ standardSchema: completionDto })
+  @ApiProblemResponse(400, ['request/invalid'])
+  @ApiProblemResponse(401, ['registration/invalid-completion-token'])
+  @ApiProblemResponse(409, ['account/username-taken'])
   complete(
     @Headers('authorization') authorization: string | undefined,
     @Body({ schema: completeDto }) body: CompleteDto,

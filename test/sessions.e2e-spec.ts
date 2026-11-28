@@ -168,8 +168,8 @@ describe('sessions: sign-in, sign-out and current account', () => {
         '/accounts/me',
       ]),
     );
-    expect(
-      JSON.stringify(document.paths['/accounts/me'].get.responses['200']),
-    ).toContain('"username"');
+    expect(document.components.schemas.Account.properties).toHaveProperty(
+      'username',
+    );
   });
 });

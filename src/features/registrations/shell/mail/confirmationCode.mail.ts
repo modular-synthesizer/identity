@@ -1,5 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { html, type Mailable, type MailContent } from '@nestjs/mail';
+import {
+  MAIL_FOOTER,
+  mailCode,
+  mailLayout,
+} from '../../../../mailing/layout.js';
 import { formatCode } from '../../core/shared/confirmationCode.js';
 
 export interface ConfirmationCodeMailData {
@@ -16,8 +21,9 @@ export interface ConfirmationCodeMailData {
 export class ConfirmationCodeMail implements Mailable<ConfirmationCodeMailData> {
   render({ code, validityMinutes }: ConfirmationCodeMailData): MailContent {
     const shown = formatCode(code);
+    const subject = `Votre code de confirmation Synple : ${shown}`;
     return {
-      subject: `Votre code de confirmation Synple : ${shown}`,
+      subject,
       text: [
         'Bonjour,',
         '',
@@ -25,16 +31,25 @@ export class ConfirmationCodeMail implements Mailable<ConfirmationCodeMailData> 
         '',
         `Il est valable ${validityMinutes} minutes.`,
         "Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.",
+        '',
+        '--',
+        MAIL_FOOTER,
       ].join('\n'),
-      html: html`<p>Bonjour,</p>
-        <p>Voici votre code de confirmation :</p>
-        <p style="font-size: 24px; font-weight: bold; letter-spacing: 4px">
-          ${shown}
-        </p>
-        <p>Il est valable ${validityMinutes} minutes.</p>
-        <p>
-          Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.
-        </p>`,
+      html: mailLayout({
+        title: subject,
+        preheader: `Il est valable ${validityMinutes} minutes.`,
+        body: html`<p style="margin: 0 0 16px">Bonjour,</p>
+          <p style="margin: 0">
+            Voici votre code de confirmation, à saisir dans l’application :
+          </p>
+          ${mailCode(shown)}
+          <p style="margin: 0 0 16px">
+            Il est valable ${validityMinutes} minutes.
+          </p>
+          <p style="margin: 0; color: #71717a">
+            Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.
+          </p>`,
+      }),
     };
   }
 }

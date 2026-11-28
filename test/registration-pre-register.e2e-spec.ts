@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { MailSmtpError } from '@nestjs/mail';
 import { eq } from 'drizzle-orm';
 import { preRegistrations } from '../src/features/registrations/shell/db/preRegistrations.table.js';
@@ -179,6 +180,23 @@ describe('registration: pre-registration rules', () => {
           .from(preRegistrations)
           .where(eq(preRegistrations.email, 'unlucky@example.test')),
       ).toEqual([]);
+    });
+
+    it('logs the failure for operators, with the address masked', async () => {
+      const warn = vi.spyOn(Logger.prototype, 'warn');
+      t.mailbox.failNext(
+        new MailSmtpError('RCPT TO', {
+          code: 451,
+          text: '<logged@example.test>: greylisted, try again later',
+        }),
+      );
+
+      await preRegister('logged@example.test');
+
+      const logged = warn.mock.calls.map(([message]) => String(message));
+      expect(logged).toEqual([expect.stringContaining('l***@example.test')]);
+      expect(logged.join()).not.toContain('logged@');
+      warn.mockRestore();
     });
 
     it('lets the user retry right away, since nothing was sent', async () => {

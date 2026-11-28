@@ -80,8 +80,9 @@ describe('identity: application skeleton', () => {
 
       expect(response.statusCode).toBe(200);
       const document = response.json();
-      const healthResponse = document.paths['/health'].get.responses['200'];
-      expect(JSON.stringify(healthResponse)).toContain('"database"');
+      expect(document.components.schemas.Health.properties).toHaveProperty(
+        'database',
+      );
     });
 
     it('does not document internal routes', async () => {
