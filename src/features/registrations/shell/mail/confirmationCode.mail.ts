@@ -28,9 +28,13 @@ export class ConfirmationCodeMail implements Mailable<ConfirmationCodeMailData> 
       ].join('\n'),
       html: html`<p>Bonjour,</p>
         <p>Voici votre code de confirmation :</p>
-        <p style="font-size: 24px; font-weight: bold; letter-spacing: 4px">${shown}</p>
+        <p style="font-size: 24px; font-weight: bold; letter-spacing: 4px">
+          ${shown}
+        </p>
         <p>Il est valable ${validityMinutes} minutes.</p>
-        <p>Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.</p>`,
+        <p>
+          Si vous n'êtes pas à l'origine de cette demande, ignorez ce message.
+        </p>`,
     };
   }
 }

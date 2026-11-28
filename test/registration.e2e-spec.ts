@@ -21,7 +21,11 @@ describe('registration: happy path', () => {
   });
 
   async function preRegister(email: string) {
-    return t.app.inject({ method: 'POST', url: '/registrations', payload: { email } });
+    return t.app.inject({
+      method: 'POST',
+      url: '/registrations',
+      payload: { email },
+    });
   }
 
   const codeSentTo = (email: string) => codeIn(t, email);
@@ -76,9 +80,17 @@ describe('registration: happy path', () => {
 
     // The pre-registration is gone, the password and the session token are only stored hashed.
     expect(await t.db.select().from(preRegistrations)).toEqual([]);
-    const [account] = await t.db.select().from(accounts).where(eq(accounts.id, body.account.id));
-    expect(account.passwordHash).toMatch(/^\$argon2id\$v=19\$m=19456,t=2,p=1\$/);
-    const [session] = await t.db.select().from(sessions).where(eq(sessions.accountId, account.id));
+    const [account] = await t.db
+      .select()
+      .from(accounts)
+      .where(eq(accounts.id, body.account.id));
+    expect(account.passwordHash).toMatch(
+      /^\$argon2id\$v=19\$m=19456,t=2,p=1\$/,
+    );
+    const [session] = await t.db
+      .select()
+      .from(sessions)
+      .where(eq(sessions.accountId, account.id));
     expect(session.tokenHash).not.toBe(body.token);
   });
 
@@ -86,7 +98,10 @@ describe('registration: happy path', () => {
     await preRegister('grace@example.test');
     const code = codeSentTo('grace@example.test');
 
-    const confirmation = await confirm('grace@example.test', code.replace('-', '').toLowerCase());
+    const confirmation = await confirm(
+      'grace@example.test',
+      code.replace('-', '').toLowerCase(),
+    );
 
     expect(confirmation.statusCode).toBe(200);
   });
@@ -94,42 +109,58 @@ describe('registration: happy path', () => {
   it('refuses a wrong code', async () => {
     await preRegister('alan@example.test');
     const code = codeSentTo('alan@example.test');
-    const wrong = code.startsWith('0') ? `1${code.slice(1)}` : `0${code.slice(1)}`;
+    const wrong = code.startsWith('0')
+      ? `1${code.slice(1)}`
+      : `0${code.slice(1)}`;
 
     const confirmation = await confirm('alan@example.test', wrong);
 
     expect(confirmation.statusCode).toBe(400);
-    expect(confirmation.json()).toMatchObject({ code: 'registration/invalid-code' });
+    expect(confirmation.json()).toMatchObject({
+      code: 'registration/invalid-code',
+    });
   });
 
   it('refuses a code for an email that never pre-registered, with the same error', async () => {
     const confirmation = await confirm('nobody@example.test', 'ABCD-1234');
 
     expect(confirmation.statusCode).toBe(400);
-    expect(confirmation.json()).toMatchObject({ code: 'registration/invalid-code' });
+    expect(confirmation.json()).toMatchObject({
+      code: 'registration/invalid-code',
+    });
   });
 
   it('refuses a completion without a valid completion token', async () => {
-    const payload = { username: 'someone', password: 'correct horse battery staple' };
+    const payload = {
+      username: 'someone',
+      password: 'correct horse battery staple',
+    };
 
     const withoutToken = await complete(undefined, payload);
     const withWrongToken = await complete('not-a-real-token', payload);
 
     for (const response of [withoutToken, withWrongToken]) {
       expect(response.statusCode).toBe(401);
-      expect(response.json()).toMatchObject({ code: 'registration/invalid-completion-token' });
+      expect(response.json()).toMatchObject({
+        code: 'registration/invalid-completion-token',
+      });
     }
   });
 
   it('validates the request bodies', async () => {
     const badEmail = await preRegister('not-an-email');
     expect(badEmail.statusCode).toBe(400);
-    expect(badEmail.json()).toMatchObject({ code: 'request/invalid', errors: [{ path: 'email' }] });
+    expect(badEmail.json()).toMatchObject({
+      code: 'request/invalid',
+      errors: [{ path: 'email' }],
+    });
     t.mailbox.assertNotSent();
   });
 
   it('documents the three routes in the OpenAPI document', async () => {
-    const document = (await t.app.inject({ method: 'GET', url: '/docs-json' })).json();
+    const document = (
+      await t.app.inject({ method: 'GET', url: '/docs-json' })
+    ).json();
 
     expect(Object.keys(document.paths)).toEqual(
       expect.arrayContaining([

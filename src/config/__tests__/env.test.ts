@@ -16,26 +16,35 @@ describe('validateEnv', () => {
   });
 
   it('splits and trims the CORS origins', () => {
-    const env = validateEnv({ ...valid, CORS_ORIGINS: 'http://a.test, https://b.test ,' });
+    const env = validateEnv({
+      ...valid,
+      CORS_ORIGINS: 'http://a.test, https://b.test ,',
+    });
 
     expect(env.CORS_ORIGINS).toEqual(['http://a.test', 'https://b.test']);
   });
 
   it('treats an empty CRON_SECRET as unset', () => {
-    expect(validateEnv({ ...valid, CRON_SECRET: '' }).CRON_SECRET).toBeUndefined();
+    expect(
+      validateEnv({ ...valid, CRON_SECRET: '' }).CRON_SECRET,
+    ).toBeUndefined();
   });
 
   it('refuses a CRON_SECRET shorter than 32 characters', () => {
-    expect(() => validateEnv({ ...valid, CRON_SECRET: 'short' })).toThrow(/CRON_SECRET/);
-  });
-
-  it('refuses a non-Postgres database URL', () => {
-    expect(() => validateEnv({ ...valid, DATABASE_URL: 'mysql://localhost/x' })).toThrow(
-      /DATABASE_URL/,
+    expect(() => validateEnv({ ...valid, CRON_SECRET: 'short' })).toThrow(
+      /CRON_SECRET/,
     );
   });
 
+  it('refuses a non-Postgres database URL', () => {
+    expect(() =>
+      validateEnv({ ...valid, DATABASE_URL: 'mysql://localhost/x' }),
+    ).toThrow(/DATABASE_URL/);
+  });
+
   it('lists every missing variable', () => {
-    expect(() => validateEnv({})).toThrow(/DATABASE_URL[\s\S]*SMTP_URL[\s\S]*MAIL_FROM/);
+    expect(() => validateEnv({})).toThrow(
+      /DATABASE_URL[\s\S]*SMTP_URL[\s\S]*MAIL_FROM/,
+    );
   });
 });

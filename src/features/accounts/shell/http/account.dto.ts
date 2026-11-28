@@ -16,7 +16,9 @@ export type AccountDto = z.infer<typeof accountDto>;
  * `Account` and the table): this schema validates requests and documents them.
  */
 export const profileDto = z.object({
-  username: z.string().regex(/^[a-zA-Z0-9_-]{3,32}$/, '3 to 32 letters, digits, "_" or "-"'),
+  username: z
+    .string()
+    .regex(/^[a-zA-Z0-9_-]{3,32}$/, '3 to 32 letters, digits, "_" or "-"'),
 });
 
 export const passwordDto = z.string().min(15).max(128);

@@ -14,9 +14,14 @@ export const CODE_RANDOM_BYTES = CODE_LENGTH;
 /** A canonical code: 8 characters of the alphabet, no dash. */
 export function generateCode(random: Uint8Array): string {
   if (random.length !== CODE_RANDOM_BYTES) {
-    throw new RangeError(`expected ${CODE_RANDOM_BYTES} random bytes, got ${random.length}`);
+    throw new RangeError(
+      `expected ${CODE_RANDOM_BYTES} random bytes, got ${random.length}`,
+    );
   }
-  return Array.from(random, (byte) => CODE_ALPHABET[byte % CODE_ALPHABET.length]).join('');
+  return Array.from(
+    random,
+    (byte) => CODE_ALPHABET[byte % CODE_ALPHABET.length],
+  ).join('');
 }
 
 /** How a code is shown to the user: `XXXX-XXXX`. */

@@ -11,7 +11,11 @@ export type OpenSessionFct = (
   now: Date,
 ) => Session;
 
-export const openSession: OpenSessionFct = ({ id, tokenHash }, accountId, now) => ({
+export const openSession: OpenSessionFct = (
+  { id, tokenHash },
+  accountId,
+  now,
+) => ({
   id,
   accountId,
   tokenHash,

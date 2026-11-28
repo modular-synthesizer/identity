@@ -25,6 +25,7 @@ describe('signIn', () => {
     expect(signIn({ id: 'acc-1' }, false, secrets, NOW)).toEqual({
       ok: false,
       error: 'invalid-credentials',
+      effects: [],
     });
   });
 
@@ -32,6 +33,7 @@ describe('signIn', () => {
     expect(signIn(undefined, true, secrets, NOW)).toEqual({
       ok: false,
       error: 'invalid-credentials',
+      effects: [],
     });
   });
 });

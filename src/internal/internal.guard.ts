@@ -1,4 +1,9 @@
-import { type CanActivate, type ExecutionContext, HttpStatus, Injectable } from '@nestjs/common';
+import {
+  type CanActivate,
+  type ExecutionContext,
+  HttpStatus,
+  Injectable,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import type { Env } from '../config/env.js';
@@ -13,17 +18,26 @@ export class InternalGuard implements CanActivate {
   constructor(private readonly config: ConfigService<Env, true>) {}
 
   canActivate(context: ExecutionContext): boolean {
-    const request = context.switchToHttp().getRequest<{ headers: Record<string, unknown> }>();
+    const request = context
+      .switchToHttp()
+      .getRequest<{ headers: Record<string, unknown> }>();
     const secret = this.config.get('CRON_SECRET', { infer: true });
     if (isAuthorized(request.headers.authorization, secret)) {
       return true;
     }
-    throw new ProblemException(HttpStatus.UNAUTHORIZED, 'internal/unauthorized', 'Unauthorized');
+    throw new ProblemException(
+      HttpStatus.UNAUTHORIZED,
+      'internal/unauthorized',
+      'Unauthorized',
+    );
   }
 }
 
 /** Constant-time comparison of the bearer token with the expected secret. */
-export function isAuthorized(authorization: unknown, secret: string | undefined): boolean {
+export function isAuthorized(
+  authorization: unknown,
+  secret: string | undefined,
+): boolean {
   if (secret === undefined || typeof authorization !== 'string') {
     return false;
   }

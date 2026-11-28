@@ -5,7 +5,11 @@ import { CODE_ATTEMPTS, CODE_VALIDITY_MS } from '../data/Constants.js';
 import type { RegistrationsEffect } from '../data/Effect.type.js';
 
 /** Fresh secrets drawn by the shell: the core never draws randomness itself. */
-export type PreRegistrationSecrets = { id: string; code: string; codeHash: string };
+export type PreRegistrationSecrets = {
+  id: string;
+  code: string;
+  codeHash: string;
+};
 
 export type PreRegisterFct = (
   rawEmail: string,
@@ -17,7 +21,11 @@ export type PreRegisterFct = (
  * Starts a registration: stores the pending registration and mails the code.
  * Restarting one, the 60 s cooldown and known accounts come with lot 4.
  */
-export const preRegister: PreRegisterFct = (rawEmail, { id, code, codeHash }, now) => {
+export const preRegister: PreRegisterFct = (
+  rawEmail,
+  { id, code, codeHash },
+  now,
+) => {
   const email = normalizeEmail(rawEmail);
   return accept(undefined, [
     {
@@ -34,6 +42,11 @@ export const preRegister: PreRegisterFct = (rawEmail, { id, code, codeHash }, no
         createdAt: now,
       },
     },
-    { type: 'registrations.code.send', email, code, validityMinutes: CODE_VALIDITY_MS / 60_000 },
+    {
+      type: 'registrations.code.send',
+      email,
+      code,
+      validityMinutes: CODE_VALIDITY_MS / 60_000,
+    },
   ]);
 };

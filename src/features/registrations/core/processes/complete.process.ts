@@ -10,7 +10,11 @@ import type { PreRegistration } from '../data/PreRegistration.type.js';
 export type CompletionProfile = { username: string; passwordHash: string };
 
 /** Fresh identifiers drawn by the shell. */
-export type CompletionSecrets = { accountId: string; sessionId: string; sessionTokenHash: string };
+export type CompletionSecrets = {
+  accountId: string;
+  sessionId: string;
+  sessionTokenHash: string;
+};
 
 export type CompleteFct = (
   /** The pre-registration whose completion token was presented, if any. */
@@ -28,7 +32,12 @@ export type CompleteFct = (
  * Creates the account, closes the pre-registration and signs the user in: the shell runs
  * the three effects in one transaction. Token expiry and username conflicts: lot 5.
  */
-export const complete: CompleteFct = (preRegistration, profile, secrets, now) => {
+export const complete: CompleteFct = (
+  preRegistration,
+  profile,
+  secrets,
+  now,
+) => {
   if (!preRegistration) return refuse('invalid-completion-token');
 
   const account: Account = {

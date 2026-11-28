@@ -3,7 +3,10 @@ import type { SessionsEffect } from '../../../sessions/core/data/Effect.type.js'
 import type { PreRegistration } from './PreRegistration.type.js';
 
 export type RegistrationsEffect =
-  | { type: 'registrations.preRegistration.create'; preRegistration: PreRegistration }
+  | {
+      type: 'registrations.preRegistration.create';
+      preRegistration: PreRegistration;
+    }
   | {
       type: 'registrations.preRegistration.confirm';
       id: string;
@@ -11,7 +14,14 @@ export type RegistrationsEffect =
       completionTokenExpiresAt: Date;
     }
   | { type: 'registrations.preRegistration.delete'; id: string }
+  /** One attempt less on the current code (never below zero). */
+  | { type: 'registrations.code.attemptFailed'; id: string }
   /** `code` is the clear code: the only effect that carries it, to put it in the mail. */
-  | { type: 'registrations.code.send'; email: string; code: string; validityMinutes: number }
+  | {
+      type: 'registrations.code.send';
+      email: string;
+      code: string;
+      validityMinutes: number;
+    }
   | AccountsEffect
   | SessionsEffect;

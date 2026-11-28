@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { Mailer } from '@nestjs/mail';
-import { eq } from 'drizzle-orm';
+import { and, eq, gt, sql } from 'drizzle-orm';
 import type { Database } from '../../../database/database.module.js';
 import { runAccountsEffect } from '../../accounts/shell/effect.js';
 import { runSessionsEffect } from '../../sessions/shell/effect.js';
@@ -44,7 +44,23 @@ export class RegistrationsEffects {
           .where(eq(preRegistrations.id, effect.id));
         return;
       case 'registrations.preRegistration.delete':
-        await tx.delete(preRegistrations).where(eq(preRegistrations.id, effect.id));
+        await tx
+          .delete(preRegistrations)
+          .where(eq(preRegistrations.id, effect.id));
+        return;
+      case 'registrations.code.attemptFailed':
+        // Decremented in SQL, so that concurrent attempts are all counted.
+        await tx
+          .update(preRegistrations)
+          .set({
+            codeAttemptsRemaining: sql`${preRegistrations.codeAttemptsRemaining} - 1`,
+          })
+          .where(
+            and(
+              eq(preRegistrations.id, effect.id),
+              gt(preRegistrations.codeAttemptsRemaining, 0),
+            ),
+          );
         return;
       case 'registrations.code.send':
         await this.mailer.send(ConfirmationCodeMail, {

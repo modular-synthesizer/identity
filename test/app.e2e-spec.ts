@@ -1,4 +1,8 @@
-import { createTestApp, TEST_CRON_SECRET, type TestApp } from './helpers/test-app.js';
+import {
+  createTestApp,
+  TEST_CRON_SECRET,
+  type TestApp,
+} from './helpers/test-app.js';
 
 describe('identity: application skeleton', () => {
   let t: TestApp;
@@ -29,7 +33,9 @@ describe('identity: application skeleton', () => {
       const response = await t.app.inject({ method: 'GET', url: '/nope' });
 
       expect(response.statusCode).toBe(404);
-      expect(response.headers['content-type']).toContain('application/problem+json');
+      expect(response.headers['content-type']).toContain(
+        'application/problem+json',
+      );
       expect(response.json()).toMatchObject({
         status: 404,
         code: 'http/not-found',
@@ -43,17 +49,25 @@ describe('identity: application skeleton', () => {
       const response = await t.app.inject({
         method: 'OPTIONS',
         url: '/health',
-        headers: { origin: 'http://front.example.test', 'access-control-request-method': 'GET' },
+        headers: {
+          origin: 'http://front.example.test',
+          'access-control-request-method': 'GET',
+        },
       });
 
-      expect(response.headers['access-control-allow-origin']).toBe('http://front.example.test');
+      expect(response.headers['access-control-allow-origin']).toBe(
+        'http://front.example.test',
+      );
     });
 
     it('does not allow any other origin', async () => {
       const response = await t.app.inject({
         method: 'OPTIONS',
         url: '/health',
-        headers: { origin: 'http://evil.example.test', 'access-control-request-method': 'GET' },
+        headers: {
+          origin: 'http://evil.example.test',
+          'access-control-request-method': 'GET',
+        },
       });
 
       expect(response.headers['access-control-allow-origin']).toBeUndefined();
@@ -71,7 +85,9 @@ describe('identity: application skeleton', () => {
     });
 
     it('does not document internal routes', async () => {
-      const document = (await t.app.inject({ method: 'GET', url: '/docs-json' })).json();
+      const document = (
+        await t.app.inject({ method: 'GET', url: '/docs-json' })
+      ).json();
 
       expect(Object.keys(document.paths)).not.toContain('/internal/mail-check');
     });

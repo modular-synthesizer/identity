@@ -1,5 +1,9 @@
 import { z } from 'zod';
-import { accountDto, passwordDto, profileDto } from '../../../accounts/shell/http/account.dto.js';
+import {
+  accountDto,
+  passwordDto,
+  profileDto,
+} from '../../../accounts/shell/http/account.dto.js';
 import { sessionDto } from '../../../sessions/shell/http/session.dto.js';
 
 export const preRegisterDto = z.strictObject({

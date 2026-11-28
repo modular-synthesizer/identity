@@ -10,5 +10,9 @@ export const sessionProblems = {
       'Invalid credentials',
     ),
   unauthenticated: () =>
-    new ProblemException(HttpStatus.UNAUTHORIZED, 'session/unauthenticated', 'Unauthenticated'),
+    new ProblemException(
+      HttpStatus.UNAUTHORIZED,
+      'session/unauthenticated',
+      'Unauthenticated',
+    ),
 } as const;

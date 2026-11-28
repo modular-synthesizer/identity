@@ -1,4 +1,8 @@
-import { generateSecretToken, hashSecret, secretMatchesHash } from '../secrets.js';
+import {
+  generateSecretToken,
+  hashSecret,
+  secretMatchesHash,
+} from '../secrets.js';
 
 describe('secrets', () => {
   it('generates opaque, URL-safe tokens of 256 bits, never twice the same', () => {

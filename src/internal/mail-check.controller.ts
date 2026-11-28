@@ -1,4 +1,11 @@
-import { Body, Controller, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  HttpCode,
+  HttpStatus,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { Mailer } from '@nestjs/mail';
 import { ApiBearerAuth, ApiExcludeController } from '@nestjs/swagger';
 import { z } from 'zod';
@@ -19,7 +26,9 @@ export class MailCheckController {
 
   @Post()
   @HttpCode(HttpStatus.NO_CONTENT)
-  async send(@Body({ schema: mailCheckSchema }) body: z.infer<typeof mailCheckSchema>) {
+  async send(
+    @Body({ schema: mailCheckSchema }) body: z.infer<typeof mailCheckSchema>,
+  ) {
     await this.mailer.send({
       to: body.to,
       subject: 'identity: SMTP check',

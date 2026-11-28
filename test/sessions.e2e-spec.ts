@@ -8,7 +8,10 @@ describe('sessions: sign-in, sign-out and current account', () => {
 
   beforeAll(async () => {
     t = await createTestApp();
-    await registerAccount(t, { email: 'ada@example.test', username: 'Ada_Lovelace' });
+    await registerAccount(t, {
+      email: 'ada@example.test',
+      username: 'Ada_Lovelace',
+    });
   });
 
   afterAll(async () => {
@@ -16,7 +19,11 @@ describe('sessions: sign-in, sign-out and current account', () => {
   });
 
   const signIn = (email: string, password: string) =>
-    t.app.inject({ method: 'POST', url: '/sessions', payload: { email, password } });
+    t.app.inject({
+      method: 'POST',
+      url: '/sessions',
+      payload: { email, password },
+    });
 
   const me = (token?: string) =>
     t.app.inject({
@@ -50,14 +57,19 @@ describe('sessions: sign-in, sign-out and current account', () => {
     });
 
     it('answers a wrong password and an unknown email identically', async () => {
-      const wrongPassword = await signIn('ada@example.test', 'not the right password at all');
+      const wrongPassword = await signIn(
+        'ada@example.test',
+        'not the right password at all',
+      );
       const unknownEmail = await signIn('nobody@example.test', A_PASSWORD);
 
       for (const response of [wrongPassword, unknownEmail]) {
         expect(response.statusCode).toBe(401);
       }
       expect(unknownEmail.json()).toEqual(wrongPassword.json());
-      expect(wrongPassword.json()).toMatchObject({ code: 'session/invalid-credentials' });
+      expect(wrongPassword.json()).toMatchObject({
+        code: 'session/invalid-credentials',
+      });
     });
 
     it('validates the body', async () => {
@@ -68,7 +80,10 @@ describe('sessions: sign-in, sign-out and current account', () => {
       });
 
       expect(response.statusCode).toBe(400);
-      expect(response.json()).toMatchObject({ code: 'request/invalid', errors: [{ path: 'password' }] });
+      expect(response.json()).toMatchObject({
+        code: 'request/invalid',
+        errors: [{ path: 'password' }],
+      });
     });
   });
 
@@ -88,15 +103,22 @@ describe('sessions: sign-in, sign-out and current account', () => {
     });
 
     it('accepts the session opened by the registration itself', async () => {
-      const { token } = await registerAccount(t, { email: 'grace@example.test', username: 'grace' });
+      const { token } = await registerAccount(t, {
+        email: 'grace@example.test',
+        username: 'grace',
+      });
 
-      expect((await me(token)).json()).toMatchObject({ email: 'grace@example.test' });
+      expect((await me(token)).json()).toMatchObject({
+        email: 'grace@example.test',
+      });
     });
 
     it('refuses a missing or unknown token', async () => {
       for (const response of [await me(), await me('not-a-real-token')]) {
         expect(response.statusCode).toBe(401);
-        expect(response.json()).toMatchObject({ code: 'session/unauthenticated' });
+        expect(response.json()).toMatchObject({
+          code: 'session/unauthenticated',
+        });
       }
     });
 
@@ -107,7 +129,9 @@ describe('sessions: sign-in, sign-out and current account', () => {
       const response = await me(token);
 
       expect(response.statusCode).toBe(401);
-      expect(response.json()).toMatchObject({ code: 'session/unauthenticated' });
+      expect(response.json()).toMatchObject({
+        code: 'session/unauthenticated',
+      });
     });
   });
 
@@ -122,7 +146,8 @@ describe('sessions: sign-in, sign-out and current account', () => {
     });
 
     it('signs out only the current device', async () => {
-      const laptop = (await signIn('ada@example.test', A_PASSWORD)).json().token;
+      const laptop = (await signIn('ada@example.test', A_PASSWORD)).json()
+        .token;
       const phone = (await signIn('ada@example.test', A_PASSWORD)).json().token;
 
       await signOut(laptop);
@@ -132,13 +157,19 @@ describe('sessions: sign-in, sign-out and current account', () => {
   });
 
   it('documents the routes in the OpenAPI document', async () => {
-    const document = (await t.app.inject({ method: 'GET', url: '/docs-json' })).json();
+    const document = (
+      await t.app.inject({ method: 'GET', url: '/docs-json' })
+    ).json();
 
     expect(Object.keys(document.paths)).toEqual(
-      expect.arrayContaining(['/sessions', '/sessions/current', '/accounts/me']),
+      expect.arrayContaining([
+        '/sessions',
+        '/sessions/current',
+        '/accounts/me',
+      ]),
     );
-    expect(JSON.stringify(document.paths['/accounts/me'].get.responses['200'])).toContain(
-      '"username"',
-    );
+    expect(
+      JSON.stringify(document.paths['/accounts/me'].get.responses['200']),
+    ).toContain('"username"');
   });
 });

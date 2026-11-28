@@ -1,4 +1,11 @@
-import { Body, Controller, Headers, HttpCode, HttpStatus, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Headers,
+  HttpCode,
+  HttpStatus,
+  Post,
+} from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -31,9 +38,13 @@ export class RegistrationsController {
   /** Starts a registration: mails a confirmation code to the address. */
   @Post()
   @HttpCode(HttpStatus.NO_CONTENT)
-  @ApiNoContentResponse({ description: 'Always, whether the email is known or not.' })
+  @ApiNoContentResponse({
+    description: 'Always, whether the email is known or not.',
+  })
   @ApiBadRequestResponse({ description: '`request/invalid`' })
-  async preRegister(@Body({ schema: preRegisterDto }) body: PreRegisterDto): Promise<void> {
+  async preRegister(
+    @Body({ schema: preRegisterDto }) body: PreRegisterDto,
+  ): Promise<void> {
     await this.registrations.preRegister(body.email);
   }
 
@@ -41,8 +52,13 @@ export class RegistrationsController {
   @Post('confirmation')
   @HttpCode(HttpStatus.OK)
   @ApiOkResponse({ standardSchema: confirmationDto })
-  @ApiBadRequestResponse({ description: '`request/invalid`, `registration/invalid-code`' })
-  confirm(@Body({ schema: confirmDto }) body: ConfirmDto): Promise<ConfirmationDto> {
+  @ApiBadRequestResponse({
+    description:
+      '`request/invalid`, `registration/invalid-code`, `registration/code-expired`, `registration/code-exhausted`',
+  })
+  confirm(
+    @Body({ schema: confirmDto }) body: ConfirmDto,
+  ): Promise<ConfirmationDto> {
     return this.registrations.confirm(body.email, body.code);
   }
 
@@ -51,7 +67,9 @@ export class RegistrationsController {
   @ApiBearerAuth()
   @ApiCreatedResponse({ standardSchema: completionDto })
   @ApiBadRequestResponse({ description: '`request/invalid`' })
-  @ApiUnauthorizedResponse({ description: '`registration/invalid-completion-token`' })
+  @ApiUnauthorizedResponse({
+    description: '`registration/invalid-completion-token`',
+  })
   complete(
     @Headers('authorization') authorization: string | undefined,
     @Body({ schema: completeDto }) body: CompleteDto,

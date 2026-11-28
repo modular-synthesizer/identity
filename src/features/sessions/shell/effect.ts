@@ -6,7 +6,10 @@ import type { SessionsEffect } from '../core/data/Effect.type.js';
 import { sessions } from './db/sessions.table.js';
 
 /** Runs a sessions effect, within the caller's transaction. Reused by other features. */
-export async function runSessionsEffect(db: Database, effect: SessionsEffect): Promise<void> {
+export async function runSessionsEffect(
+  db: Database,
+  effect: SessionsEffect,
+): Promise<void> {
   switch (effect.type) {
     case 'sessions.session.create':
       await db.insert(sessions).values(effect.session);

@@ -8,7 +8,11 @@ import { normalizeEmail } from '../../accounts/core/shared/identifiers.js';
 import { hashPassword } from '../../accounts/shell/crypto/password.js';
 import { toAccountDto } from '../../accounts/shell/http/account.dto.js';
 import { newId } from '../../shared/shell/ids.js';
-import { generateSecretToken, hashSecret, secretMatchesHash } from '../../shared/shell/secrets.js';
+import {
+  generateSecretToken,
+  hashSecret,
+  secretMatchesHash,
+} from '../../shared/shell/secrets.js';
 import { complete } from '../core/processes/complete.process.js';
 import { confirm } from '../core/processes/confirm.process.js';
 import { preRegister } from '../core/processes/preRegister.process.js';
@@ -20,7 +24,11 @@ import {
 import { preRegistrations } from './db/preRegistrations.table.js';
 import { RegistrationsEffects } from './effect.js';
 import { registrationProblems } from './http/registration.errors.js';
-import type { CompleteDto, CompletionDto, ConfirmationDto } from './http/registrations.dto.js';
+import type {
+  CompleteDto,
+  CompletionDto,
+  ConfirmationDto,
+} from './http/registrations.dto.js';
 
 /**
  * Each use case follows the same steps: read what the process needs, draw the secrets,
@@ -51,7 +59,10 @@ export class RegistrationsService {
       .where(eq(preRegistrations.email, normalizeEmail(email)));
     const codeMatches =
       preRegistration !== undefined &&
-      secretMatchesHash(normalizeCodeInput(codeInput), preRegistration.codeHash);
+      secretMatchesHash(
+        normalizeCodeInput(codeInput),
+        preRegistration.codeHash,
+      );
     const completionToken = generateSecretToken();
 
     const decision = confirm(
@@ -60,25 +71,41 @@ export class RegistrationsService {
       hashSecret(completionToken),
       this.clock.now(),
     );
-    if (!decision.ok) throw registrationProblems[decision.error]();
-
+    // Run even on refusal: a wrong code still costs an attempt.
     await this.effects.runAll(decision.effects);
-    return { completionToken, expiresAt: decision.value.completionTokenExpiresAt.toISOString() };
+    if (!decision.ok) throw registrationProblems[decision.error]();
+    return {
+      completionToken,
+      expiresAt: decision.value.completionTokenExpiresAt.toISOString(),
+    };
   }
 
-  async complete(completionToken: string | undefined, body: CompleteDto): Promise<CompletionDto> {
-    if (completionToken === undefined) throw registrationProblems['invalid-completion-token']();
+  async complete(
+    completionToken: string | undefined,
+    body: CompleteDto,
+  ): Promise<CompletionDto> {
+    if (completionToken === undefined)
+      throw registrationProblems['invalid-completion-token']();
 
     const [preRegistration] = await this.db
       .select()
       .from(preRegistrations)
-      .where(eq(preRegistrations.completionTokenHash, hashSecret(completionToken)));
+      .where(
+        eq(preRegistrations.completionTokenHash, hashSecret(completionToken)),
+      );
     const sessionToken = generateSecretToken();
 
     const decision = complete(
       preRegistration,
-      { username: body.username, passwordHash: await hashPassword(body.password) },
-      { accountId: newId(), sessionId: newId(), sessionTokenHash: hashSecret(sessionToken) },
+      {
+        username: body.username,
+        passwordHash: await hashPassword(body.password),
+      },
+      {
+        accountId: newId(),
+        sessionId: newId(),
+        sessionTokenHash: hashSecret(sessionToken),
+      },
       this.clock.now(),
     );
     if (!decision.ok) throw registrationProblems[decision.error]();

@@ -12,7 +12,10 @@ export class AccountsService {
 
   /** A plain read: no decision to make, hence no process. */
   async get(accountId: string): Promise<AccountDto> {
-    const [account] = await this.db.select().from(accounts).where(eq(accounts.id, accountId));
+    const [account] = await this.db
+      .select()
+      .from(accounts)
+      .where(eq(accounts.id, accountId));
     // Sessions are deleted with their account (cascade): this only covers a race.
     if (!account) throw sessionProblems.unauthenticated();
     return toAccountDto(account);

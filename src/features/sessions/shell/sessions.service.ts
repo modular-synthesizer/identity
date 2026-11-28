@@ -30,7 +30,10 @@ export class SessionsService {
       .select({ id: accounts.id, passwordHash: accounts.passwordHash })
       .from(accounts)
       .where(eq(accounts.email, normalizeEmail(email)));
-    const passwordMatches = await verifyPasswordOrDummy(account?.passwordHash, password);
+    const passwordMatches = await verifyPasswordOrDummy(
+      account?.passwordHash,
+      password,
+    );
     const token = generateSecretToken();
 
     const decision = signIn(
@@ -50,7 +53,10 @@ export class SessionsService {
     const [session] =
       token === undefined
         ? []
-        : await this.db.select().from(sessions).where(eq(sessions.tokenHash, hashSecret(token)));
+        : await this.db
+            .select()
+            .from(sessions)
+            .where(eq(sessions.tokenHash, hashSecret(token)));
 
     const decision = authenticate(session, this.clock.now());
     if (!decision.ok) throw sessionProblems[decision.error]();

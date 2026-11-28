@@ -9,6 +9,20 @@ export const registrationProblems = {
       'registration/invalid-code',
       'Invalid confirmation code',
     ),
+  'code-expired': () =>
+    new ProblemException(
+      HttpStatus.BAD_REQUEST,
+      'registration/code-expired',
+      'Confirmation code expired',
+      { detail: 'Request a new code.' },
+    ),
+  'code-exhausted': () =>
+    new ProblemException(
+      HttpStatus.BAD_REQUEST,
+      'registration/code-exhausted',
+      'Too many wrong attempts',
+      { detail: 'This code no longer works: request a new one.' },
+    ),
   'invalid-completion-token': () =>
     new ProblemException(
       HttpStatus.UNAUTHORIZED,

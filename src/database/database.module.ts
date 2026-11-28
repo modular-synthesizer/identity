@@ -18,7 +18,9 @@ export type Database = PgDatabase<PgQueryResultHKT, typeof schema>;
       inject: [ConfigService],
       useFactory: (config: ConfigService<Env, true>) => ({
         drizzle,
-        connection: { connectionString: config.get('DATABASE_URL', { infer: true }) },
+        connection: {
+          connectionString: config.get('DATABASE_URL', { infer: true }),
+        },
         schema,
         casing: 'snake_case' as const,
       }),

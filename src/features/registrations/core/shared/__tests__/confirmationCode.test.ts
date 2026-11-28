@@ -16,11 +16,15 @@ describe('confirmation code', () => {
     expect(CODE_RANDOM_BYTES).toBe(8);
     expect(generateCode(new Uint8Array(8).fill(0))).toBe('00000000');
     expect(generateCode(new Uint8Array(8).fill(255))).toBe('ZZZZZZZZ');
-    expect(generateCode(Uint8Array.from([0, 1, 2, 3, 28, 29, 30, 31]))).toBe('0123WXYZ');
+    expect(generateCode(Uint8Array.from([0, 1, 2, 3, 28, 29, 30, 31]))).toBe(
+      '0123WXYZ',
+    );
   });
 
   it('keeps every character equally likely (256 is a multiple of 32)', () => {
-    expect(generateCode(Uint8Array.from([32, 33, 34, 35, 60, 61, 62, 63]))).toBe('0123WXYZ');
+    expect(
+      generateCode(Uint8Array.from([32, 33, 34, 35, 60, 61, 62, 63])),
+    ).toBe('0123WXYZ');
   });
 
   it('refuses a random source of the wrong size', () => {

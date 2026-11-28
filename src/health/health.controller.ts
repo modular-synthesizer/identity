@@ -5,7 +5,10 @@ import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Database } from '../database/database.module.js';
 
-const healthSchema = z.object({ status: z.literal('ok'), database: z.literal('ok') });
+const healthSchema = z.object({
+  status: z.literal('ok'),
+  database: z.literal('ok'),
+});
 type Health = z.infer<typeof healthSchema>;
 
 @ApiTags('health')

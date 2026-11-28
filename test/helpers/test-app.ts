@@ -31,7 +31,9 @@ export interface TestApp {
 export async function createTestApp(): Promise<TestApp> {
   const client = new PGlite();
   const db = drizzle({ client, schema, casing: 'snake_case' });
-  await migrate(db, { migrationsFolder: join(import.meta.dirname, '../../drizzle') });
+  await migrate(db, {
+    migrationsFolder: join(import.meta.dirname, '../../drizzle'),
+  });
 
   const mailbox = new InMemoryMailTransport();
   const clock = new FakeClock();
@@ -45,7 +47,9 @@ export async function createTestApp(): Promise<TestApp> {
     .useValue(clock)
     .compile();
 
-  const app = configureApp(moduleRef.createNestApplication<NestNodeApplication>(new NodeAdapter()));
+  const app = configureApp(
+    moduleRef.createNestApplication<NestNodeApplication>(new NodeAdapter()),
+  );
   await app.init();
 
   return { app, db, mailbox, clock, close: () => app.close() };

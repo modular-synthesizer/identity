@@ -1,4 +1,12 @@
-import { Body, Controller, Delete, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  HttpCode,
+  HttpStatus,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiBadRequestResponse,
   ApiBearerAuth,
@@ -9,7 +17,12 @@ import {
 } from '@nestjs/swagger';
 import type { Session } from '../../core/data/Session.type.js';
 import { SessionsService } from '../sessions.service.js';
-import { type SessionDto, sessionDto, type SignInDto, signInDto } from './session.dto.js';
+import {
+  type SessionDto,
+  sessionDto,
+  type SignInDto,
+  signInDto,
+} from './session.dto.js';
 import { CurrentSession, SessionGuard } from './session.guard.js';
 
 @ApiTags('sessions')
