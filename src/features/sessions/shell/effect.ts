@@ -14,6 +14,12 @@ export async function runSessionsEffect(
     case 'sessions.session.create':
       await db.insert(sessions).values(effect.session);
       return;
+    case 'sessions.session.touch':
+      await db
+        .update(sessions)
+        .set({ lastUsedAt: effect.lastUsedAt, expiresAt: effect.expiresAt })
+        .where(eq(sessions.id, effect.id));
+      return;
     case 'sessions.session.delete':
       await db.delete(sessions).where(eq(sessions.id, effect.id));
       return;
