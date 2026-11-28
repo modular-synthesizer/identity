@@ -13,6 +13,7 @@ import {
   ApiCreatedResponse,
   ApiNoContentResponse,
   ApiOkResponse,
+  ApiServiceUnavailableResponse,
   ApiTags,
   ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
@@ -43,6 +44,9 @@ export class RegistrationsController {
     description: 'Always, whether the email is known or not.',
   })
   @ApiBadRequestResponse({ description: '`request/invalid`' })
+  @ApiServiceUnavailableResponse({
+    description: '`mailer/unavailable`: nothing was saved, retry.',
+  })
   async preRegister(
     @Body({ schema: preRegisterDto }) body: PreRegisterDto,
   ): Promise<void> {

@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm';
 import type { Database } from '../../../database/database.module.js';
 import { isUniqueViolation } from '../../../database/errors.js';
 import type { AccountsEffect } from '../core/data/Effect.type.js';
@@ -24,6 +25,12 @@ export async function runAccountsEffect(
         }
         throw error;
       }
+      return;
+    case 'accounts.account.registrationNoticeSent':
+      await db
+        .update(accounts)
+        .set({ registrationNoticeSentAt: effect.at })
+        .where(eq(accounts.id, effect.id));
       return;
   }
 }

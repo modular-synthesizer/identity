@@ -22,6 +22,15 @@ export type RegistrationsEffect =
       id: string;
       completionTokenHash: string;
     }
+  /** A new code for a registration in progress: attempts reset, completion token dropped. */
+  | {
+      type: 'registrations.preRegistration.restart';
+      id: string;
+      codeHash: string;
+      codeExpiresAt: Date;
+      codeAttemptsRemaining: number;
+      lastCodeSentAt: Date;
+    }
   /** One attempt less on the current code (never below zero). */
   | { type: 'registrations.code.attemptFailed'; id: string }
   /** `code` is the clear code: the only effect that carries it, to put it in the mail. */
@@ -31,5 +40,7 @@ export type RegistrationsEffect =
       code: string;
       validityMinutes: number;
     }
+  /** Tells the owner of an account that someone tried to register with their email. */
+  | { type: 'registrations.accountExists.send'; email: string }
   | AccountsEffect
   | SessionsEffect;

@@ -49,10 +49,26 @@ export class RegistrationsService {
     private readonly clock: Clock,
   ) {}
 
-  async preRegister(email: string): Promise<void> {
+  async preRegister(rawEmail: string): Promise<void> {
+    const email = normalizeEmail(rawEmail);
+    const [[preRegistration], [account]] = await Promise.all([
+      this.db
+        .select()
+        .from(preRegistrations)
+        .where(eq(preRegistrations.email, email)),
+      this.db
+        .select({
+          id: accounts.id,
+          registrationNoticeSentAt: accounts.registrationNoticeSentAt,
+        })
+        .from(accounts)
+        .where(eq(accounts.email, email)),
+    ]);
     const code = generateCode(randomBytes(CODE_RANDOM_BYTES));
+
     const decision = preRegister(
       email,
+      { preRegistration, account },
       { id: newId(), code, codeHash: hashSecret(code) },
       this.clock.now(),
     );

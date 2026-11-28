@@ -152,7 +152,9 @@ describe('registration: completion rules', () => {
         complete(token, 'Racer_Two'),
       ]);
 
-      expect(responses.map((r) => r.statusCode).sort()).toEqual([201, 401]);
+      expect(responses.map((r) => r.statusCode).sort((a, b) => a - b)).toEqual([
+        201, 401,
+      ]);
     });
 
     it('recognises the username unique constraint, the safety net of a concurrent signup', async () => {

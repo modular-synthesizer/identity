@@ -7,6 +7,7 @@ export const accounts = pgTable('accounts', {
   username: text().notNull(),
   usernameNormalized: text().notNull().unique(),
   passwordHash: text().notNull(),
+  registrationNoticeSentAt: timestamp({ withTimezone: true, mode: 'date' }),
   createdAt: timestamp({ withTimezone: true, mode: 'date' }).notNull(),
   updatedAt: timestamp({ withTimezone: true, mode: 'date' }).notNull(),
 });

@@ -65,6 +65,7 @@ export const complete: CompleteFct = (
     username: profile.username,
     usernameNormalized: normalizeUsername(profile.username),
     passwordHash: profile.passwordHash,
+    registrationNoticeSentAt: null,
     createdAt: now,
     updatedAt: now,
   };

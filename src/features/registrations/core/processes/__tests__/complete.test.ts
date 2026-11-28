@@ -23,6 +23,7 @@ describe('complete', () => {
       username: 'Ada_Lovelace',
       usernameNormalized: 'ada_lovelace',
       passwordHash: '$argon2id$...',
+      registrationNoticeSentAt: null,
       createdAt: NOW,
       updatedAt: NOW,
     };

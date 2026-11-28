@@ -1,0 +1,1 @@
+ALTER TABLE "accounts" ADD COLUMN "registration_notice_sent_at" timestamp with time zone;

@@ -8,6 +8,8 @@ import { runSessionsEffect } from '../../sessions/shell/effect.js';
 import type { RegistrationsEffect } from '../core/data/Effect.type.js';
 import { preRegistrations } from './db/preRegistrations.table.js';
 import { registrationProblems } from './http/registration.errors.js';
+import { sendOrUnavailable } from '../../../mailing/mail.errors.js';
+import { AccountExistsMail } from './mail/accountExists.mail.js';
 import { ConfirmationCodeMail } from './mail/confirmationCode.mail.js';
 
 /** Runs the effects a registrations process decided. */
@@ -77,13 +79,37 @@ export class RegistrationsEffects {
             ),
           );
         return;
+      case 'registrations.preRegistration.restart':
+        await tx
+          .update(preRegistrations)
+          .set({
+            codeHash: effect.codeHash,
+            codeExpiresAt: effect.codeExpiresAt,
+            codeAttemptsRemaining: effect.codeAttemptsRemaining,
+            lastCodeSentAt: effect.lastCodeSentAt,
+            completionTokenHash: null,
+            completionTokenExpiresAt: null,
+          })
+          .where(eq(preRegistrations.id, effect.id));
+        return;
       case 'registrations.code.send':
-        await this.mailer.send(ConfirmationCodeMail, {
-          to: effect.email,
-          data: { code: effect.code, validityMinutes: effect.validityMinutes },
-        });
+        await sendOrUnavailable(() =>
+          this.mailer.send(ConfirmationCodeMail, {
+            to: effect.email,
+            data: {
+              code: effect.code,
+              validityMinutes: effect.validityMinutes,
+            },
+          }),
+        );
+        return;
+      case 'registrations.accountExists.send':
+        await sendOrUnavailable(() =>
+          this.mailer.send(AccountExistsMail, { to: effect.email }),
+        );
         return;
       case 'accounts.account.create':
+      case 'accounts.account.registrationNoticeSent':
         return runAccountsEffect(tx, effect);
       case 'sessions.session.create':
         return runSessionsEffect(tx, effect);
