@@ -20,6 +20,11 @@ export const envSchema = z.object({
   MAIL_FROM: z.string().min(1),
   /** Origins allowed by CORS, comma-separated. */
   CORS_ORIGINS: commaSeparatedList,
+  /**
+   * Set by Vercel: `production`, `preview`, `development` (or a custom environment).
+   * Unset outside Vercel. Decides whether the Swagger UI is served.
+   */
+  VERCEL_ENV: z.string().optional(),
   /** Shared secret for `/internal/*` routes (Vercel Cron). Unset: those routes refuse every call. */
   CRON_SECRET: z.preprocess(
     (value) => (value === '' ? undefined : value),

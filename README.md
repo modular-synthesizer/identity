@@ -9,7 +9,7 @@ Service d'identité de Synple : inscription avec confirmation d'email, connexion
 
 Chaque domaine vit dans `src/features/<domaine>/`, séparé en `core/` (code pur : `data/`, `processes/`, `shared/`) et `shell/` (entrées-sorties : `db/`, `http/`, `mail/`, `effect.ts`), sur le modèle de `frontend-old/features`. Les processes décident et renvoient des effets décrits comme des données ; le shell les exécute.
 
-Le contrat OpenAPI est servi sur `/docs` (JSON sur `/docs-json`) ; `test/openapi.e2e-spec.ts` en fixe les règles : schémas nommés, erreurs typées en `Problem` avec la liste de leurs `code`, noms d'opérations lisibles.
+Le contrat OpenAPI 3.0 est servi partout sur `/docs-json` et `/docs-yaml` (le front en génère ses types). L'interface Swagger (`/docs`) est servie en local et sur les déploiements Preview, pas en production (`VERCEL_ENV=production`) ; sur Vercel, ses fichiers viennent de jsDelivr, épinglés sur la version de `swagger-ui-dist` installée. `test/docs.e2e-spec.ts` vérifie ces règles, et `test/openapi.e2e-spec.ts` en fixe les règles : schémas nommés, erreurs typées en `Problem` avec la liste de leurs `code`, noms d'opérations lisibles.
 
 Les logs passent par `RedactingLogger` (`src/logging/`), qui masque les emails (`v***@domaine`) dans tout ce qui est écrit ; en production, ils sont au format JSON. Les erreurs inattendues sont décrites sans les paramètres de requête SQL. Les codes, jetons et mots de passe ne sont jamais logués.
 

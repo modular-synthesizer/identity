@@ -10,6 +10,13 @@ import {
 } from './problem/problem.filter.js';
 import { documentProblems } from './problem/problem.openapi.js';
 
+/**
+ * Version of `swagger-ui-dist` installed with `@nestjs/swagger`, for the CDN copy of the UI
+ * assets (a test checks they match).
+ */
+export const SWAGGER_UI_VERSION = '5.35.0';
+const SWAGGER_UI_CDN = `https://cdn.jsdelivr.net/npm/swagger-ui-dist@${SWAGGER_UI_VERSION}`;
+
 /** Everything `main.ts` and the tests apply to the application, so they run the same app. */
 export function configureApp(
   app: NestExpressApplication,
@@ -23,7 +30,9 @@ export function configureApp(
   app.useGlobalFilters(new ProblemDetailsFilter(app.get(HttpAdapterHost)));
 
   // The API is public and its contract is what the front generates its types from,
-  // so the document is served in every environment.
+  // so the document (`/docs-json`, `/docs-yaml`) is served in every environment. The UI
+  // (`/docs`) is not served in production: no extra surface there, only on previews.
+  const vercelEnv = config.get('VERCEL_ENV', { infer: true });
   const document = new DocumentBuilder()
     .setTitle('identity')
     .setDescription(
@@ -42,13 +51,28 @@ export function configureApp(
         '`POST /registrations/completion` only, the completion token.',
     })
     .build();
-  SwaggerModule.setup('docs', app, () =>
-    documentProblems(
-      SwaggerModule.createDocument(app, document, {
-        // Generated clients name their functions after these: `signIn`, not `SessionsController_signIn`.
-        operationIdFactory: (_controller, method) => method,
+  SwaggerModule.setup(
+    'docs',
+    app,
+    () =>
+      documentProblems(
+        SwaggerModule.createDocument(app, document, {
+          // Generated clients name their functions after these: `signIn`, not `SessionsController_signIn`.
+          operationIdFactory: (_controller, method) => method,
+        }),
+      ),
+    {
+      ui: vercelEnv !== 'production',
+      // On Vercel the function bundle leaves out swagger-ui-dist's static files (the
+      // page then loads but stays blank): the page loads them from a pinned CDN copy.
+      ...(vercelEnv !== undefined && {
+        customCssUrl: `${SWAGGER_UI_CDN}/swagger-ui.css`,
+        customJs: [
+          `${SWAGGER_UI_CDN}/swagger-ui-bundle.js`,
+          `${SWAGGER_UI_CDN}/swagger-ui-standalone-preset.js`,
+        ],
       }),
-    ),
+    },
   );
 
   return app;
