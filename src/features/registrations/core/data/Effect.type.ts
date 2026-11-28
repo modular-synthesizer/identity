@@ -1,0 +1,17 @@
+import type { AccountsEffect } from '../../../accounts/core/data/Effect.type.js';
+import type { SessionsEffect } from '../../../sessions/core/data/Effect.type.js';
+import type { PreRegistration } from './PreRegistration.type.js';
+
+export type RegistrationsEffect =
+  | { type: 'registrations.preRegistration.create'; preRegistration: PreRegistration }
+  | {
+      type: 'registrations.preRegistration.confirm';
+      id: string;
+      completionTokenHash: string;
+      completionTokenExpiresAt: Date;
+    }
+  | { type: 'registrations.preRegistration.delete'; id: string }
+  /** `code` is the clear code: the only effect that carries it, to put it in the mail. */
+  | { type: 'registrations.code.send'; email: string; code: string; validityMinutes: number }
+  | AccountsEffect
+  | SessionsEffect;

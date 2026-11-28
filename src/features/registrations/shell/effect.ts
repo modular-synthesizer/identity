@@ -1,0 +1,61 @@
+import { Injectable } from '@nestjs/common';
+import { InjectDrizzle } from '@nestjs/drizzle';
+import { Mailer } from '@nestjs/mail';
+import { eq } from 'drizzle-orm';
+import type { Database } from '../../../database/database.module.js';
+import { runAccountsEffect } from '../../accounts/shell/effect.js';
+import { runSessionsEffect } from '../../sessions/shell/effect.js';
+import type { RegistrationsEffect } from '../core/data/Effect.type.js';
+import { preRegistrations } from './db/preRegistrations.table.js';
+import { ConfirmationCodeMail } from './mail/confirmationCode.mail.js';
+
+/** Runs the effects a registrations process decided. */
+@Injectable()
+export class RegistrationsEffects {
+  constructor(
+    @InjectDrizzle() private readonly db: Database,
+    private readonly mailer: Mailer,
+  ) {}
+
+  /**
+   * Runs every effect, in order, in one transaction. Mail is sent inside it: if sending
+   * fails, the database writes are rolled back.
+   */
+  runAll(effects: RegistrationsEffect[]): Promise<void> {
+    return this.db.transaction(async (tx) => {
+      for (const effect of effects) {
+        await this.run(tx, effect);
+      }
+    });
+  }
+
+  private async run(tx: Database, effect: RegistrationsEffect): Promise<void> {
+    switch (effect.type) {
+      case 'registrations.preRegistration.create':
+        await tx.insert(preRegistrations).values(effect.preRegistration);
+        return;
+      case 'registrations.preRegistration.confirm':
+        await tx
+          .update(preRegistrations)
+          .set({
+            completionTokenHash: effect.completionTokenHash,
+            completionTokenExpiresAt: effect.completionTokenExpiresAt,
+          })
+          .where(eq(preRegistrations.id, effect.id));
+        return;
+      case 'registrations.preRegistration.delete':
+        await tx.delete(preRegistrations).where(eq(preRegistrations.id, effect.id));
+        return;
+      case 'registrations.code.send':
+        await this.mailer.send(ConfirmationCodeMail, {
+          to: effect.email,
+          data: { code: effect.code, validityMinutes: effect.validityMinutes },
+        });
+        return;
+      case 'accounts.account.create':
+        return runAccountsEffect(tx, effect);
+      case 'sessions.session.create':
+        return runSessionsEffect(tx, effect);
+    }
+  }
+}

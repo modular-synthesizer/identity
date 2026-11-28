@@ -6,6 +6,7 @@ import { DatabaseModule } from './database/database.module.js';
 import { HealthController } from './health/health.controller.js';
 import { MailCheckController } from './internal/mail-check.controller.js';
 import { MailingModule } from './mailing/mailing.module.js';
+import { RegistrationsModule } from './features/registrations/shell/registrations.module.js';
 
 @Module({
   imports: [
@@ -13,6 +14,7 @@ import { MailingModule } from './mailing/mailing.module.js';
     ClockModule,
     DatabaseModule,
     MailingModule,
+    RegistrationsModule,
   ],
   controllers: [HealthController, MailCheckController],
 })

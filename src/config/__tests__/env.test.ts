@@ -1,4 +1,4 @@
-import { validateEnv } from './env.js';
+import { validateEnv } from '../env.js';
 
 const valid = {
   DATABASE_URL: 'postgres://user:pass@localhost:5432/identity',

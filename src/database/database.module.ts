@@ -20,6 +20,7 @@ export type Database = PgDatabase<PgQueryResultHKT, typeof schema>;
         drizzle,
         connection: { connectionString: config.get('DATABASE_URL', { infer: true }) },
         schema,
+        casing: 'snake_case' as const,
       }),
     }),
   ],

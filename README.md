@@ -5,6 +5,10 @@ Service d'identité de Synple : inscription avec confirmation d'email, connexion
 - Spécification : [docs/specs/identity-v1.md](docs/specs/identity-v1.md)
 - Contrat d'API : `/docs` (interface Swagger) et `/docs-json` (document OpenAPI)
 
+## Organisation
+
+Chaque domaine vit dans `src/features/<domaine>/`, séparé en `core/` (code pur : `data/`, `processes/`, `shared/`) et `shell/` (entrées-sorties : `db/`, `http/`, `mail/`, `effect.ts`), sur le modèle de `frontend-old/features`. Les processes décident et renvoient des effets décrits comme des données ; le shell les exécute.
+
 ## Stack
 
 NestJS 12 (ESM, `NodeAdapter`), Zod, Drizzle et Postgres (Neon en production), `@nestjs/mail` (SMTP), Vitest et PGlite. Déployé sur Vercel.
@@ -23,9 +27,9 @@ pnpm start:dev
 
 | Commande | Rôle |
 |---|---|
-| `pnpm test` | Tests unitaires (`src/**/*.spec.ts`), sur les fonctions pures |
+| `pnpm test` | Tests unitaires (`src/**/__tests__/*.test.ts`), essentiellement sur le core |
 | `pnpm test:e2e` | Tests HTTP sur l'application complète, avec PGlite en mémoire, un faux transport mail et une horloge contrôlable (`test/**/*.e2e-spec.ts`) |
-| `pnpm typecheck` / `pnpm lint` | Vérification des types et lint |
+| `pnpm typecheck` / `pnpm lint` | Vérification des types, lint, et `lint:core` : le core n'importe ni le shell, ni Nest, ni Drizzle, ni `node:` |
 | `pnpm db:generate` | Génère une migration à partir de `src/database/schema.ts` |
 | `pnpm db:migrate` | Applique les migrations (`DATABASE_URL_UNPOOLED`, ou à défaut `DATABASE_URL`) |
 

@@ -1,0 +1,93 @@
+import { Injectable } from '@nestjs/common';
+import { InjectDrizzle } from '@nestjs/drizzle';
+import { eq } from 'drizzle-orm';
+import { randomBytes } from 'node:crypto';
+import { Clock } from '../../../clock/clock.js';
+import type { Database } from '../../../database/database.module.js';
+import { normalizeEmail } from '../../accounts/core/shared/identifiers.js';
+import { hashPassword } from '../../accounts/shell/crypto/password.js';
+import { toAccountDto } from '../../accounts/shell/http/account.dto.js';
+import { newId } from '../../shared/shell/ids.js';
+import { generateSecretToken, hashSecret, secretMatchesHash } from '../../shared/shell/secrets.js';
+import { complete } from '../core/processes/complete.process.js';
+import { confirm } from '../core/processes/confirm.process.js';
+import { preRegister } from '../core/processes/preRegister.process.js';
+import {
+  CODE_RANDOM_BYTES,
+  generateCode,
+  normalizeCodeInput,
+} from '../core/shared/confirmationCode.js';
+import { preRegistrations } from './db/preRegistrations.table.js';
+import { RegistrationsEffects } from './effect.js';
+import { registrationProblems } from './http/registration.errors.js';
+import type { CompleteDto, CompletionDto, ConfirmationDto } from './http/registrations.dto.js';
+
+/**
+ * Each use case follows the same steps: read what the process needs, draw the secrets,
+ * let the process decide, run its effects, and shape the answer.
+ */
+@Injectable()
+export class RegistrationsService {
+  constructor(
+    @InjectDrizzle() private readonly db: Database,
+    private readonly effects: RegistrationsEffects,
+    private readonly clock: Clock,
+  ) {}
+
+  async preRegister(email: string): Promise<void> {
+    const code = generateCode(randomBytes(CODE_RANDOM_BYTES));
+    const decision = preRegister(
+      email,
+      { id: newId(), code, codeHash: hashSecret(code) },
+      this.clock.now(),
+    );
+    await this.effects.runAll(decision.effects);
+  }
+
+  async confirm(email: string, codeInput: string): Promise<ConfirmationDto> {
+    const [preRegistration] = await this.db
+      .select()
+      .from(preRegistrations)
+      .where(eq(preRegistrations.email, normalizeEmail(email)));
+    const codeMatches =
+      preRegistration !== undefined &&
+      secretMatchesHash(normalizeCodeInput(codeInput), preRegistration.codeHash);
+    const completionToken = generateSecretToken();
+
+    const decision = confirm(
+      preRegistration,
+      codeMatches,
+      hashSecret(completionToken),
+      this.clock.now(),
+    );
+    if (!decision.ok) throw registrationProblems[decision.error]();
+
+    await this.effects.runAll(decision.effects);
+    return { completionToken, expiresAt: decision.value.completionTokenExpiresAt.toISOString() };
+  }
+
+  async complete(completionToken: string | undefined, body: CompleteDto): Promise<CompletionDto> {
+    if (completionToken === undefined) throw registrationProblems['invalid-completion-token']();
+
+    const [preRegistration] = await this.db
+      .select()
+      .from(preRegistrations)
+      .where(eq(preRegistrations.completionTokenHash, hashSecret(completionToken)));
+    const sessionToken = generateSecretToken();
+
+    const decision = complete(
+      preRegistration,
+      { username: body.username, passwordHash: await hashPassword(body.password) },
+      { accountId: newId(), sessionId: newId(), sessionTokenHash: hashSecret(sessionToken) },
+      this.clock.now(),
+    );
+    if (!decision.ok) throw registrationProblems[decision.error]();
+
+    await this.effects.runAll(decision.effects);
+    return {
+      token: sessionToken,
+      expiresAt: decision.value.session.expiresAt.toISOString(),
+      account: toAccountDto(decision.value.account),
+    };
+  }
+}

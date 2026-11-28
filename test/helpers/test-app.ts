@@ -30,7 +30,7 @@ export interface TestApp {
  */
 export async function createTestApp(): Promise<TestApp> {
   const client = new PGlite();
-  const db = drizzle({ client, schema });
+  const db = drizzle({ client, schema, casing: 'snake_case' });
   await migrate(db, { migrationsFolder: join(import.meta.dirname, '../../drizzle') });
 
   const mailbox = new InMemoryMailTransport();

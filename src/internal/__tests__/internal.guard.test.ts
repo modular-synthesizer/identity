@@ -1,4 +1,4 @@
-import { isAuthorized } from './internal.guard.js';
+import { isAuthorized } from '../internal.guard.js';
 
 const secret = 'a'.repeat(32);
 
