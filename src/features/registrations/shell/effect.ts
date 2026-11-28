@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { Mailer } from '@nestjs/mail';
 import { and, eq, gt, lt, sql } from 'drizzle-orm';
@@ -27,7 +27,7 @@ export async function purgeIdlePreRegistrations(
 export class RegistrationsEffects {
   constructor(
     @InjectDrizzle() private readonly db: Database,
-    private readonly mailer: Mailer,
+    @Inject(Mailer) private readonly mailer: Mailer,
   ) {}
 
   /**

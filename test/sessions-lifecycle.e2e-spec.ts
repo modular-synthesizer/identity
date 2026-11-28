@@ -17,7 +17,7 @@ describe('sessions: lifecycle', () => {
 
   const signIn = async (): Promise<string> =>
     (
-      await t.app.inject({
+      await t.inject({
         method: 'POST',
         url: '/sessions',
         payload: { email: 'ada@example.test', password: A_PASSWORD },
@@ -25,7 +25,7 @@ describe('sessions: lifecycle', () => {
     ).json().token;
 
   const me = (token: string) =>
-    t.app.inject({
+    t.inject({
       method: 'GET',
       url: '/accounts/me',
       headers: { authorization: `Bearer ${token}` },

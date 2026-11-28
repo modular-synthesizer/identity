@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { eq } from 'drizzle-orm';
 import { Clock } from '../../../clock/clock.js';
@@ -21,8 +21,8 @@ import type { SessionDto } from './http/session.dto.js';
 export class SessionsService {
   constructor(
     @InjectDrizzle() private readonly db: Database,
-    private readonly effects: SessionsEffects,
-    private readonly clock: Clock,
+    @Inject(SessionsEffects) private readonly effects: SessionsEffects,
+    @Inject(Clock) private readonly clock: Clock,
   ) {}
 
   async signIn(email: string, password: string): Promise<SessionDto> {

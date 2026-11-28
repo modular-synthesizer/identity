@@ -2,6 +2,7 @@ import {
   type CanActivate,
   type ExecutionContext,
   HttpStatus,
+  Inject,
   Injectable,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
@@ -15,7 +16,9 @@ import { ProblemException } from '../problem/problem.exception.js';
  */
 @Injectable()
 export class InternalGuard implements CanActivate {
-  constructor(private readonly config: ConfigService<Env, true>) {}
+  constructor(
+    @Inject(ConfigService) private readonly config: ConfigService<Env, true>,
+  ) {}
 
   canActivate(context: ExecutionContext): boolean {
     const request = context

@@ -21,7 +21,7 @@ describe('identity: application skeleton', () => {
 
   describe('GET /health', () => {
     it('reports the service and its database as up', async () => {
-      const response = await t.app.inject({ method: 'GET', url: '/health' });
+      const response = await t.inject({ method: 'GET', url: '/health' });
 
       expect(response.statusCode).toBe(200);
       expect(response.json()).toEqual({ status: 'ok', database: 'ok' });
@@ -30,7 +30,7 @@ describe('identity: application skeleton', () => {
 
   describe('errors', () => {
     it('answers an unknown route with an RFC 9457 problem', async () => {
-      const response = await t.app.inject({ method: 'GET', url: '/nope' });
+      const response = await t.inject({ method: 'GET', url: '/nope' });
 
       expect(response.statusCode).toBe(404);
       expect(response.headers['content-type']).toContain(
@@ -46,7 +46,7 @@ describe('identity: application skeleton', () => {
 
   describe('CORS', () => {
     it('allows a configured origin', async () => {
-      const response = await t.app.inject({
+      const response = await t.inject({
         method: 'OPTIONS',
         url: '/health',
         headers: {
@@ -61,7 +61,7 @@ describe('identity: application skeleton', () => {
     });
 
     it('does not allow any other origin', async () => {
-      const response = await t.app.inject({
+      const response = await t.inject({
         method: 'OPTIONS',
         url: '/health',
         headers: {
@@ -76,7 +76,7 @@ describe('identity: application skeleton', () => {
 
   describe('OpenAPI', () => {
     it('documents the routes, with response schemas generated from Zod', async () => {
-      const response = await t.app.inject({ method: 'GET', url: '/docs-json' });
+      const response = await t.inject({ method: 'GET', url: '/docs-json' });
 
       expect(response.statusCode).toBe(200);
       const document = response.json();
@@ -87,7 +87,7 @@ describe('identity: application skeleton', () => {
 
     it('does not document internal routes', async () => {
       const document = (
-        await t.app.inject({ method: 'GET', url: '/docs-json' })
+        await t.inject({ method: 'GET', url: '/docs-json' })
       ).json();
 
       expect(Object.keys(document.paths)).not.toContain('/internal/mail-check');
@@ -98,7 +98,7 @@ describe('identity: application skeleton', () => {
     const authorized = { authorization: `Bearer ${TEST_CRON_SECRET}` };
 
     it('refuses a call without the cron secret', async () => {
-      const response = await t.app.inject({
+      const response = await t.inject({
         method: 'POST',
         url: '/internal/mail-check',
         payload: { to: 'someone@example.test' },
@@ -110,7 +110,7 @@ describe('identity: application skeleton', () => {
     });
 
     it('refuses a call with a wrong secret', async () => {
-      const response = await t.app.inject({
+      const response = await t.inject({
         method: 'POST',
         url: '/internal/mail-check',
         headers: { authorization: 'Bearer wrong' },
@@ -121,7 +121,7 @@ describe('identity: application skeleton', () => {
     });
 
     it('rejects an invalid body with the offending field', async () => {
-      const response = await t.app.inject({
+      const response = await t.inject({
         method: 'POST',
         url: '/internal/mail-check',
         headers: authorized,
@@ -136,7 +136,7 @@ describe('identity: application skeleton', () => {
     });
 
     it('rejects unknown fields', async () => {
-      const response = await t.app.inject({
+      const response = await t.inject({
         method: 'POST',
         url: '/internal/mail-check',
         headers: authorized,
@@ -147,7 +147,7 @@ describe('identity: application skeleton', () => {
     });
 
     it('sends a test mail', async () => {
-      const response = await t.app.inject({
+      const response = await t.inject({
         method: 'POST',
         url: '/internal/mail-check',
         headers: authorized,

@@ -19,7 +19,7 @@ describe('registration: confirmation code rules', () => {
   });
 
   async function preRegister(email: string): Promise<string> {
-    await t.app.inject({
+    await t.inject({
       method: 'POST',
       url: '/registrations',
       payload: { email },
@@ -28,7 +28,7 @@ describe('registration: confirmation code rules', () => {
   }
 
   const confirm = (email: string, code: string) =>
-    t.app.inject({
+    t.inject({
       method: 'POST',
       url: '/registrations/confirmation',
       payload: { email, code },
@@ -87,7 +87,7 @@ describe('registration: confirmation code rules', () => {
 
   it('documents the code errors in the OpenAPI document', async () => {
     const document = (
-      await t.app.inject({ method: 'GET', url: '/docs-json' })
+      await t.inject({ method: 'GET', url: '/docs-json' })
     ).json();
     const responses = JSON.stringify(
       document.paths['/registrations/confirmation'].post.responses,

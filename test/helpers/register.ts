@@ -25,17 +25,17 @@ export async function registerAccount(
   token: string;
   account: { id: string; email: string; username: string };
 }> {
-  await t.app.inject({
+  await t.inject({
     method: 'POST',
     url: '/registrations',
     payload: { email },
   });
-  const confirmation = await t.app.inject({
+  const confirmation = await t.inject({
     method: 'POST',
     url: '/registrations/confirmation',
     payload: { email, code: codeSentTo(t, email) },
   });
-  const completion = await t.app.inject({
+  const completion = await t.inject({
     method: 'POST',
     url: '/registrations/completion',
     headers: { authorization: `Bearer ${confirmation.json().completionToken}` },

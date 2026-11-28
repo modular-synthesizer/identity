@@ -1,10 +1,16 @@
 import { PGlite } from '@electric-sql/pglite';
 import { getDrizzleToken } from '@nestjs/drizzle';
 import { InMemoryMailTransport, MailTransport } from '@nestjs/mail';
-import { type NestNodeApplication, NodeAdapter } from '@nestjs/platform-node';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import { drizzle } from 'drizzle-orm/pglite';
 import { migrate } from 'drizzle-orm/pglite/migrator';
+import {
+  type DispatchFunc,
+  type InjectOptions,
+  inject,
+  type Response,
+} from 'light-my-request';
 import { join } from 'node:path';
 import { AppModule } from '../../src/app.module.js';
 import { configureApp } from '../../src/app.setup.js';
@@ -16,7 +22,9 @@ import { FakeClock } from './fake-clock.js';
 export { TEST_CRON_SECRET } from './test-env.js';
 
 export interface TestApp {
-  app: NestNodeApplication;
+  app: NestExpressApplication;
+  /** Sends a fake request to the application, without a socket or a listening server. */
+  inject(options: InjectOptions | string): Promise<Response>;
   db: Database;
   mailbox: InMemoryMailTransport;
   clock: FakeClock;
@@ -26,7 +34,8 @@ export interface TestApp {
 /**
  * The real application, wired exactly as in production, except for three providers:
  * a fresh in-memory Postgres (PGlite) with every migration applied, an in-memory mailbox,
- * and a controllable clock. Requests go through `app.inject()`, without a listening server.
+ * and a controllable clock. Requests go through `inject()` (light-my-request on the Express
+ * handler), without a listening server.
  */
 export async function createTestApp(): Promise<TestApp> {
   const client = new PGlite();
@@ -48,9 +57,17 @@ export async function createTestApp(): Promise<TestApp> {
     .compile();
 
   const app = configureApp(
-    moduleRef.createNestApplication<NestNodeApplication>(new NodeAdapter()),
+    moduleRef.createNestApplication<NestExpressApplication>(),
   );
   await app.init();
+  const handler = app.getHttpAdapter().getInstance() as DispatchFunc;
 
-  return { app, db, mailbox, clock, close: () => app.close() };
+  return {
+    app,
+    inject: (options) => inject(handler, options),
+    db,
+    mailbox,
+    clock,
+    close: () => app.close(),
+  };
 }

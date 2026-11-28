@@ -4,6 +4,7 @@ import {
   Headers,
   HttpCode,
   HttpStatus,
+  Inject,
   Post,
 } from '@nestjs/common';
 import {
@@ -33,7 +34,10 @@ import {
 @ApiTags('registrations')
 @Controller('registrations')
 export class RegistrationsController {
-  constructor(private readonly registrations: RegistrationsService) {}
+  constructor(
+    @Inject(RegistrationsService)
+    private readonly registrations: RegistrationsService,
+  ) {}
 
   /** Starts a registration: mails a confirmation code to the address. */
   @Post()

@@ -23,7 +23,7 @@ describe('accounts: profile edit', () => {
 
   /** `bearer: null` sends no token at all. */
   const patch = (payload: object, bearer: string | null = token) =>
-    t.app.inject({
+    t.inject({
       method: 'PATCH',
       url: '/accounts/me',
       headers: bearer === null ? {} : { authorization: `Bearer ${bearer}` },
@@ -32,7 +32,7 @@ describe('accounts: profile edit', () => {
 
   const me = async () =>
     (
-      await t.app.inject({
+      await t.inject({
         method: 'GET',
         url: '/accounts/me',
         headers: { authorization: `Bearer ${token}` },
@@ -99,7 +99,7 @@ describe('accounts: profile edit', () => {
   });
 
   it('keeps the password unchanged', async () => {
-    const signIn = await t.app.inject({
+    const signIn = await t.inject({
       method: 'POST',
       url: '/sessions',
       payload: { email: 'ada@example.test', password: A_PASSWORD },
@@ -110,7 +110,7 @@ describe('accounts: profile edit', () => {
 
   it('documents the route', async () => {
     const document = (
-      await t.app.inject({ method: 'GET', url: '/docs-json' })
+      await t.inject({ method: 'GET', url: '/docs-json' })
     ).json();
 
     expect(

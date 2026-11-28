@@ -21,7 +21,7 @@ describe('maintenance: nightly purge', () => {
   });
 
   const purge = (authorization?: string) =>
-    t.app.inject({
+    t.inject({
       method: 'GET',
       url: '/internal/purge',
       headers: authorization === undefined ? {} : { authorization },
@@ -35,19 +35,19 @@ describe('maintenance: nightly purge', () => {
   it('deletes idle pre-registrations and expired sessions, and nothing else', async () => {
     // An account with an old session (left to expire) and a fresh one.
     await registerAccount(t, { email: 'ada@example.test', username: 'Ada' });
-    await t.app.inject({
+    await t.inject({
       method: 'POST',
       url: '/registrations',
       payload: { email: 'idle@example.test' },
     });
 
     t.clock.advance(8 * DAY);
-    await t.app.inject({
+    await t.inject({
       method: 'POST',
       url: '/registrations',
       payload: { email: 'recent@example.test' },
     });
-    const fresh = await t.app.inject({
+    const fresh = await t.inject({
       method: 'POST',
       url: '/sessions',
       payload: { email: 'ada@example.test', password: A_PASSWORD },
@@ -64,7 +64,7 @@ describe('maintenance: nightly purge', () => {
     expect(remainingSessions).toHaveLength(1);
     expect(
       (
-        await t.app.inject({
+        await t.inject({
           method: 'GET',
           url: '/accounts/me',
           headers: { authorization: `Bearer ${fresh.json().token}` },
@@ -75,7 +75,7 @@ describe('maintenance: nightly purge', () => {
 
   it('is not documented in the public API', async () => {
     const document = (
-      await t.app.inject({ method: 'GET', url: '/docs-json' })
+      await t.inject({ method: 'GET', url: '/docs-json' })
     ).json();
 
     expect(Object.keys(document.paths)).not.toContain('/internal/purge');

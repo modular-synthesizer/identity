@@ -15,7 +15,7 @@ Les logs passent par `RedactingLogger` (`src/logging/`), qui masque les emails (
 
 ## Stack
 
-NestJS 12 (ESM, `NodeAdapter`), Zod, Drizzle et Postgres (Neon en production), `@nestjs/mail` (SMTP), Vitest et PGlite. Déployé sur Vercel.
+NestJS 12 (ESM, adaptateur Express), Zod, Drizzle et Postgres (Neon en production), `@nestjs/mail` (SMTP), Vitest et PGlite. Déployé sur Vercel.
 
 ## Développement local
 

@@ -27,17 +27,17 @@ describe('registration: pre-registration rules', () => {
   });
 
   const preRegister = (email: string) =>
-    t.app.inject({ method: 'POST', url: '/registrations', payload: { email } });
+    t.inject({ method: 'POST', url: '/registrations', payload: { email } });
 
   const confirm = (email: string, code: string) =>
-    t.app.inject({
+    t.inject({
       method: 'POST',
       url: '/registrations/confirmation',
       payload: { email, code },
     });
 
   const complete = (token: string, username: string) =>
-    t.app.inject({
+    t.inject({
       method: 'POST',
       url: '/registrations/completion',
       headers: { authorization: `Bearer ${token}` },

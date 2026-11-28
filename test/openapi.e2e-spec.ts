@@ -26,9 +26,7 @@ describe('OpenAPI contract', () => {
 
   beforeAll(async () => {
     t = await createTestApp();
-    document = (
-      await t.app.inject({ method: 'GET', url: '/docs-json' })
-    ).json();
+    document = (await t.inject({ method: 'GET', url: '/docs-json' })).json();
     operations = Object.entries(document.paths).flatMap(([path, methods]) =>
       Object.entries(methods).map(
         ([method, operation]) =>

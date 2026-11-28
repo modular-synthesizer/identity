@@ -3,6 +3,7 @@ import {
   Controller,
   HttpCode,
   HttpStatus,
+  Inject,
   Post,
   UseGuards,
 } from '@nestjs/common';
@@ -22,7 +23,7 @@ const mailCheckSchema = z.strictObject({ to: z.email() });
 @UseGuards(InternalGuard)
 @Controller('internal/mail-check')
 export class MailCheckController {
-  constructor(private readonly mailer: Mailer) {}
+  constructor(@Inject(Mailer) private readonly mailer: Mailer) {}
 
   @Post()
   @HttpCode(HttpStatus.NO_CONTENT)

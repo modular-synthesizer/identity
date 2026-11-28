@@ -19,13 +19,13 @@ Nest has first-party packages for these, so check them before adding another lib
 
 Validation works with Zod, Valibot, ArkType or any other Standard Schema library, with no classes or decorator metadata: `StandardSchemaValidationPipe` with `@Body({ schema })` or `@Param('id', { schema })` (https://docs.nestjs.com/application/validation.md). `class-validator` still works, through `ValidationPipe`.
 
-`NodeAdapter` from `@nestjs/platform-node` is the fastest HTTP adapter, ahead of Fastify (https://docs.nestjs.com/http/performance.md).
+This project runs on the Express adapter (`@nestjs/platform-express`), the one Vercel's NestJS runtime serves. Vercel compiles `src/main.ts` itself with esbuild, without decorator metadata: every constructor parameter needs an explicit `@Inject(...)` (`pnpm lint:inject` checks this), and `main.ts` must not await `bootstrap()` at the top level.
 
 A route handler can return a web `Response`, a `ReadableStream` or an async generator, and Nest streams it as it's produced (https://docs.nestjs.com/http/streaming-responses.md).
 
 Nest's packages are ESM only, and this project is ESM too: relative imports end in `.js`, `__dirname` doesn't exist (use `import.meta.dirname`), and tests run on Vitest, so mocks are `vi.fn()`, not `jest.fn()`.
 
-In this project, `src/main.ts` creates the app on `NodeAdapter` and listens on `PORT` (3000 by default), `src/app.setup.ts` applies the configuration shared with the tests (CORS, validation pipe, RFC 9457 error filter, OpenAPI), and `src/app.module.ts` is the root module that imports the others. The design is in `docs/specs/identity-v1.md`. Domain code lives in `src/features/<feature>/`, split like the `features/` folder of `../frontend-old`:
+In this project, `src/main.ts` creates the app on Express and listens on `PORT` (3000 by default), `src/app.setup.ts` applies the configuration shared with the tests (CORS, validation pipe, RFC 9457 error filter, OpenAPI), and `src/app.module.ts` is the root module that imports the others. The design is in `docs/specs/identity-v1.md`. Domain code lives in `src/features/<feature>/`, split like the `features/` folder of `../frontend-old`:
 
 - `core/`: pure code only. `data/` holds types (`*.type.ts`, including the feature's `Effect.type.ts`) and constants, `processes/` holds decisions (`*.process.ts`, `export type XFct = ...; export const x: XFct = ...`), and `shared/` holds pure helpers. A process takes data, `now` and pre-drawn secrets, and returns a `Decision`: the effects to run (as data) and a value, or a refusal. It never imports from `shell/`, Nest, Drizzle or `node:` (`pnpm lint:core` checks this).
 - `shell/`: everything else, grouped by technology: `db/` (Drizzle tables), `http/` (controllers, Zod DTOs, error mapping), `mail/`, `crypto/`. It also holds `effect.ts`, which runs effects, and a service per use case that reads, draws secrets, calls the process, runs its effects and shapes the answer.

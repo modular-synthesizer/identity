@@ -3,6 +3,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  Inject,
   UseGuards,
 } from '@nestjs/common';
 import { ApiExcludeController } from '@nestjs/swagger';
@@ -20,8 +21,8 @@ import { MaintenanceEffects } from '../effect.js';
 @Controller('internal/purge')
 export class PurgeController {
   constructor(
-    private readonly effects: MaintenanceEffects,
-    private readonly clock: Clock,
+    @Inject(MaintenanceEffects) private readonly effects: MaintenanceEffects,
+    @Inject(Clock) private readonly clock: Clock,
   ) {}
 
   @Get()

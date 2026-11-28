@@ -1,7 +1,7 @@
 import { StandardSchemaValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { HttpAdapterHost } from '@nestjs/core';
-import type { NestNodeApplication } from '@nestjs/platform-node';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import type { Env } from './config/env.js';
 import {
@@ -11,7 +11,9 @@ import {
 import { documentProblems } from './problem/problem.openapi.js';
 
 /** Everything `main.ts` and the tests apply to the application, so they run the same app. */
-export function configureApp(app: NestNodeApplication): NestNodeApplication {
+export function configureApp(
+  app: NestExpressApplication,
+): NestExpressApplication {
   const config = app.get<ConfigService<Env, true>>(ConfigService);
 
   app.enableCors({ origin: config.get('CORS_ORIGINS', { infer: true }) });

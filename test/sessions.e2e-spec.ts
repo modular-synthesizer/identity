@@ -19,21 +19,21 @@ describe('sessions: sign-in, sign-out and current account', () => {
   });
 
   const signIn = (email: string, password: string) =>
-    t.app.inject({
+    t.inject({
       method: 'POST',
       url: '/sessions',
       payload: { email, password },
     });
 
   const me = (token?: string) =>
-    t.app.inject({
+    t.inject({
       method: 'GET',
       url: '/accounts/me',
       headers: token === undefined ? {} : { authorization: `Bearer ${token}` },
     });
 
   const signOut = (token: string) =>
-    t.app.inject({
+    t.inject({
       method: 'DELETE',
       url: '/sessions/current',
       headers: { authorization: `Bearer ${token}` },
@@ -73,7 +73,7 @@ describe('sessions: sign-in, sign-out and current account', () => {
     });
 
     it('validates the body', async () => {
-      const response = await t.app.inject({
+      const response = await t.inject({
         method: 'POST',
         url: '/sessions',
         payload: { email: 'ada@example.test' },
@@ -158,7 +158,7 @@ describe('sessions: sign-in, sign-out and current account', () => {
 
   it('documents the routes in the OpenAPI document', async () => {
     const document = (
-      await t.app.inject({ method: 'GET', url: '/docs-json' })
+      await t.inject({ method: 'GET', url: '/docs-json' })
     ).json();
 
     expect(Object.keys(document.paths)).toEqual(

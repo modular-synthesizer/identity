@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { and, eq, ne } from 'drizzle-orm';
 import { Clock } from '../../../clock/clock.js';
@@ -20,8 +20,8 @@ import {
 export class AccountsService {
   constructor(
     @InjectDrizzle() private readonly db: Database,
-    private readonly effects: AccountsEffects,
-    private readonly clock: Clock,
+    @Inject(AccountsEffects) private readonly effects: AccountsEffects,
+    @Inject(Clock) private readonly clock: Clock,
   ) {}
 
   /** A plain read: no decision to make, hence no process. */

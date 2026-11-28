@@ -21,7 +21,7 @@ describe('registration: happy path', () => {
   });
 
   async function preRegister(email: string) {
-    return t.app.inject({
+    return t.inject({
       method: 'POST',
       url: '/registrations',
       payload: { email },
@@ -31,7 +31,7 @@ describe('registration: happy path', () => {
   const codeSentTo = (email: string) => codeIn(t, email);
 
   async function confirm(email: string, code: string) {
-    return t.app.inject({
+    return t.inject({
       method: 'POST',
       url: '/registrations/confirmation',
       payload: { email, code },
@@ -39,7 +39,7 @@ describe('registration: happy path', () => {
   }
 
   async function complete(token: string | undefined, payload: object) {
-    return t.app.inject({
+    return t.inject({
       method: 'POST',
       url: '/registrations/completion',
       headers: token === undefined ? {} : { authorization: `Bearer ${token}` },
@@ -159,7 +159,7 @@ describe('registration: happy path', () => {
 
   it('documents the three routes in the OpenAPI document', async () => {
     const document = (
-      await t.app.inject({ method: 'GET', url: '/docs-json' })
+      await t.inject({ method: 'GET', url: '/docs-json' })
     ).json();
 
     expect(Object.keys(document.paths)).toEqual(

@@ -26,12 +26,12 @@ describe('registration: completion rules', () => {
 
   /** Pre-registers and confirms `email`; returns the completion token. */
   async function confirmedToken(email: string): Promise<string> {
-    await t.app.inject({
+    await t.inject({
       method: 'POST',
       url: '/registrations',
       payload: { email },
     });
-    const confirmation = await t.app.inject({
+    const confirmation = await t.inject({
       method: 'POST',
       url: '/registrations/confirmation',
       payload: { email, code: codeSentTo(t, email) },
@@ -40,7 +40,7 @@ describe('registration: completion rules', () => {
   }
 
   const complete = (token: string, username: string, password = A_PASSWORD) =>
-    t.app.inject({
+    t.inject({
       method: 'POST',
       url: '/registrations/completion',
       headers: { authorization: `Bearer ${token}` },

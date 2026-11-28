@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { eq } from 'drizzle-orm';
 import { randomBytes } from 'node:crypto';
@@ -45,8 +45,9 @@ const completionProblems = { ...registrationProblems, ...accountProblems };
 export class RegistrationsService {
   constructor(
     @InjectDrizzle() private readonly db: Database,
+    @Inject(RegistrationsEffects)
     private readonly effects: RegistrationsEffects,
-    private readonly clock: Clock,
+    @Inject(Clock) private readonly clock: Clock,
   ) {}
 
   async preRegister(rawEmail: string): Promise<void> {
