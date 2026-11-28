@@ -7,6 +7,7 @@ import { HealthController } from './health/health.controller.js';
 import { MailCheckController } from './internal/mail-check.controller.js';
 import { MailingModule } from './mailing/mailing.module.js';
 import { AccountsModule } from './features/accounts/shell/accounts.module.js';
+import { MaintenanceModule } from './features/maintenance/shell/maintenance.module.js';
 import { RegistrationsModule } from './features/registrations/shell/registrations.module.js';
 import { SessionsModule } from './features/sessions/shell/sessions.module.js';
 
@@ -19,6 +20,7 @@ import { SessionsModule } from './features/sessions/shell/sessions.module.js';
     RegistrationsModule,
     SessionsModule,
     AccountsModule,
+    MaintenanceModule,
   ],
   controllers: [HealthController, MailCheckController],
 })

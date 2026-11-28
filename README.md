@@ -37,6 +37,11 @@ pnpm start:dev
 
 Toutes les variables sont décrites dans [.env.example](.env.example) et validées au démarrage ([src/config/env.ts](src/config/env.ts)).
 
+## Déploiement (Vercel)
+
+- `vercel.json` déclare le cron de purge nocturne : `GET /internal/purge` à 3 h UTC, authentifié par `CRON_SECRET` (Vercel envoie `Authorization: Bearer <CRON_SECRET>`).
+- **À faire lors du premier déploiement** : appliquer les migrations pendant le build (`pnpm db:migrate`, sur `DATABASE_URL_UNPOOLED`) et vérifier comment le preset NestJS de Vercel accepte une commande de build personnalisée. Il faut aussi vérifier que `NodeAdapter`, le module natif `@node-rs/argon2` et le SMTP sortant fonctionnent sur Vercel.
+
 ## Temporaire
 
 `POST /internal/mail-check` (protégé par `CRON_SECRET`) envoie un mail de test pour vérifier que le SMTP est joignable depuis Vercel. Cette route sera supprimée une fois la vérification faite.

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { Mailer } from '@nestjs/mail';
-import { and, eq, gt, sql } from 'drizzle-orm';
+import { and, eq, gt, lt, sql } from 'drizzle-orm';
 import type { Database } from '../../../database/database.module.js';
 import { runAccountsEffect } from '../../accounts/shell/effect.js';
 import { runSessionsEffect } from '../../sessions/shell/effect.js';
@@ -11,6 +11,16 @@ import { registrationProblems } from './http/registration.errors.js';
 import { sendOrUnavailable } from '../../../mailing/mail.errors.js';
 import { AccountExistsMail } from './mail/accountExists.mail.js';
 import { ConfirmationCodeMail } from './mail/confirmationCode.mail.js';
+
+/** Deletes the abandoned pre-registrations. Reused by the nightly maintenance. */
+export async function purgeIdlePreRegistrations(
+  db: Database,
+  lastCodeSentBefore: Date,
+): Promise<void> {
+  await db
+    .delete(preRegistrations)
+    .where(lt(preRegistrations.lastCodeSentAt, lastCodeSentBefore));
+}
 
 /** Runs the effects a registrations process decided. */
 @Injectable()
@@ -79,6 +89,8 @@ export class RegistrationsEffects {
             ),
           );
         return;
+      case 'registrations.preRegistration.purgeIdle':
+        return purgeIdlePreRegistrations(tx, effect.lastCodeSentBefore);
       case 'registrations.preRegistration.restart':
         await tx
           .update(preRegistrations)

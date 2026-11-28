@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
-import { eq } from 'drizzle-orm';
+import { eq, lte } from 'drizzle-orm';
 import type { Database } from '../../../database/database.module.js';
 import type { SessionsEffect } from '../core/data/Effect.type.js';
 import { sessions } from './db/sessions.table.js';
@@ -19,6 +19,11 @@ export async function runSessionsEffect(
         .update(sessions)
         .set({ lastUsedAt: effect.lastUsedAt, expiresAt: effect.expiresAt })
         .where(eq(sessions.id, effect.id));
+      return;
+    case 'sessions.session.purgeExpired':
+      await db
+        .delete(sessions)
+        .where(lte(sessions.expiresAt, effect.expiredAt));
       return;
     case 'sessions.session.delete':
       await db.delete(sessions).where(eq(sessions.id, effect.id));

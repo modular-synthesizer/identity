@@ -31,6 +31,11 @@ export type RegistrationsEffect =
       codeAttemptsRemaining: number;
       lastCodeSentAt: Date;
     }
+  /** Deletes every pre-registration whose last code was sent before that date. */
+  | {
+      type: 'registrations.preRegistration.purgeIdle';
+      lastCodeSentBefore: Date;
+    }
   /** One attempt less on the current code (never below zero). */
   | { type: 'registrations.code.attemptFailed'; id: string }
   /** `code` is the clear code: the only effect that carries it, to put it in the mail. */
