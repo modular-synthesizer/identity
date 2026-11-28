@@ -4,7 +4,6 @@ import { ClockModule } from './clock/clock.js';
 import { validateEnv } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthController } from './health/health.controller.js';
-import { MailCheckController } from './internal/mail-check.controller.js';
 import { MailingModule } from './mailing/mailing.module.js';
 import { AccountsModule } from './features/accounts/shell/accounts.module.js';
 import { MaintenanceModule } from './features/maintenance/shell/maintenance.module.js';
@@ -22,6 +21,6 @@ import { SessionsModule } from './features/sessions/shell/sessions.module.js';
     AccountsModule,
     MaintenanceModule,
   ],
-  controllers: [HealthController, MailCheckController],
+  controllers: [HealthController],
 })
 export class AppModule {}

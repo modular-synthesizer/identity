@@ -1,8 +1,4 @@
-import {
-  createTestApp,
-  TEST_CRON_SECRET,
-  type TestApp,
-} from './helpers/test-app.js';
+import { createTestApp, type TestApp } from './helpers/test-app.js';
 
 describe('identity: application skeleton', () => {
   let t: TestApp;
@@ -90,73 +86,11 @@ describe('identity: application skeleton', () => {
         await t.inject({ method: 'GET', url: '/docs-json' })
       ).json();
 
-      expect(Object.keys(document.paths)).not.toContain('/internal/mail-check');
-    });
-  });
-
-  describe('POST /internal/mail-check (temporary)', () => {
-    const authorized = { authorization: `Bearer ${TEST_CRON_SECRET}` };
-
-    it('refuses a call without the cron secret', async () => {
-      const response = await t.inject({
-        method: 'POST',
-        url: '/internal/mail-check',
-        payload: { to: 'someone@example.test' },
-      });
-
-      expect(response.statusCode).toBe(401);
-      expect(response.json()).toMatchObject({ code: 'internal/unauthorized' });
-      t.mailbox.assertNotSent();
-    });
-
-    it('refuses a call with a wrong secret', async () => {
-      const response = await t.inject({
-        method: 'POST',
-        url: '/internal/mail-check',
-        headers: { authorization: 'Bearer wrong' },
-        payload: { to: 'someone@example.test' },
-      });
-
-      expect(response.statusCode).toBe(401);
-    });
-
-    it('rejects an invalid body with the offending field', async () => {
-      const response = await t.inject({
-        method: 'POST',
-        url: '/internal/mail-check',
-        headers: authorized,
-        payload: { to: 'not-an-email' },
-      });
-
-      expect(response.statusCode).toBe(400);
-      expect(response.json()).toMatchObject({
-        code: 'request/invalid',
-        errors: [{ path: 'to' }],
-      });
-    });
-
-    it('rejects unknown fields', async () => {
-      const response = await t.inject({
-        method: 'POST',
-        url: '/internal/mail-check',
-        headers: authorized,
-        payload: { to: 'someone@example.test', extra: true },
-      });
-
-      expect(response.statusCode).toBe(400);
-    });
-
-    it('sends a test mail', async () => {
-      const response = await t.inject({
-        method: 'POST',
-        url: '/internal/mail-check',
-        headers: authorized,
-        payload: { to: 'someone@example.test' },
-      });
-
-      expect(response.statusCode).toBe(204);
-      const mail = t.mailbox.assertSent({ to: 'someone@example.test' });
-      expect(mail.subject).toBe('identity: SMTP check');
+      expect(
+        Object.keys(document.paths).filter((path) =>
+          path.startsWith('/internal'),
+        ),
+      ).toEqual([]);
     });
   });
 });

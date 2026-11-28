@@ -46,7 +46,3 @@ Toutes les variables sont décrites dans [.env.example](.env.example) et validé
 - `vercel.json` déclare le cron de purge nocturne : `GET /internal/purge` à 3 h UTC, authentifié par `CRON_SECRET` (Vercel envoie `Authorization: Bearer <CRON_SECRET>`).
 - **Migrations** : elles sont appliquées à chaque build (`buildCommand` de `vercel.json` : `pnpm db:migrate && pnpm build`), sur la base de l'environnement déployé. Un échec de migration fait échouer le build, et le déploiement précédent reste en ligne.
 - **Variables d'environnement** : Vercel les fige dans chaque déploiement. Après en avoir ajouté ou modifié une (y compris via l'intégration Neon), il faut redéployer.
-
-## Temporaire
-
-`POST /internal/mail-check` (protégé par `CRON_SECRET`) envoie un mail de test pour vérifier que le SMTP est joignable depuis Vercel. Cette route sera supprimée une fois la vérification faite.
