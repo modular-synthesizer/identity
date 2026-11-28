@@ -44,7 +44,8 @@ Toutes les variables sont décrites dans [.env.example](.env.example) et validé
 ## Déploiement (Vercel)
 
 - `vercel.json` déclare le cron de purge nocturne : `GET /internal/purge` à 3 h UTC, authentifié par `CRON_SECRET` (Vercel envoie `Authorization: Bearer <CRON_SECRET>`).
-- **À faire lors du premier déploiement** : appliquer les migrations pendant le build (`pnpm db:migrate`, sur `DATABASE_URL_UNPOOLED`) et vérifier comment le preset NestJS de Vercel accepte une commande de build personnalisée. Il faut aussi vérifier que `NodeAdapter`, le module natif `@node-rs/argon2` et le SMTP sortant fonctionnent sur Vercel.
+- **Migrations** : elles sont appliquées à chaque build (`buildCommand` de `vercel.json` : `pnpm db:migrate && pnpm build`), sur la base de l'environnement déployé. Un échec de migration fait échouer le build, et le déploiement précédent reste en ligne.
+- **Variables d'environnement** : Vercel les fige dans chaque déploiement. Après en avoir ajouté ou modifié une (y compris via l'intégration Neon), il faut redéployer.
 
 ## Temporaire
 
