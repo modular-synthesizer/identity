@@ -9,4 +9,10 @@ export const accountProblems = {
       'account/username-taken',
       'Username already taken',
     ),
+  'account-not-found': () =>
+    new ProblemException(
+      HttpStatus.NOT_FOUND,
+      'account/not-found',
+      'Account not found',
+    ),
 } as const;

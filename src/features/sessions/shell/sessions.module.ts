@@ -1,12 +1,13 @@
 import { Module } from '@nestjs/common';
 import { AccessTokenIssuer } from './access-token.issuer.js';
 import { SessionsEffects } from './effect.js';
+import { AccountSessionsController } from './http/account-sessions.controller.js';
 import { RefreshTokenGuard } from './http/refresh-token.guard.js';
 import { SessionsController } from './http/sessions.controller.js';
 import { SessionsService } from './sessions.service.js';
 
 @Module({
-  controllers: [SessionsController],
+  controllers: [SessionsController, AccountSessionsController],
   providers: [
     SessionsService,
     SessionsEffects,

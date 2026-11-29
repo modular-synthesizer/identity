@@ -12,6 +12,8 @@ import type { Session } from '../core/data/Session.type.js';
 import { authenticate } from '../core/processes/authenticate.process.js';
 import { signIn } from '../core/processes/signIn.process.js';
 import { signOut } from '../core/processes/signOut.process.js';
+import { revokeAll } from '../core/processes/revokeAll.process.js';
+import { accountProblems } from '../../accounts/shell/http/account.errors.js';
 import { sessions } from './db/sessions.table.js';
 import { AccessTokenIssuer } from './access-token.issuer.js';
 import { SessionsEffects } from './effect.js';
@@ -78,6 +80,17 @@ export class SessionsService {
   /** A new access token for a session already authenticated by its refresh token. */
   refresh(session: Session): Promise<AccessTokenDto> {
     return this.issuer.issue(session);
+  }
+
+  /** Deletes every session of an account. */
+  async revokeAll(accountId: string): Promise<void> {
+    const [account] = await this.db
+      .select({ id: accounts.id })
+      .from(accounts)
+      .where(eq(accounts.id, accountId));
+    const decision = revokeAll(account);
+    if (!decision.ok) throw accountProblems[decision.error]();
+    await this.effects.runAll(decision.effects);
   }
 
   /** Deletes the session: its refresh token stops working at once. */

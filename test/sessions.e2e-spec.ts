@@ -170,6 +170,8 @@ describe('sessions: sign-in, tokens, renewal and sign-out', () => {
         email: 'ada@example.test',
         username: 'Ada_Lovelace',
         createdAt: expect.any(String),
+        roles: [],
+        permissions: [],
       });
     });
 

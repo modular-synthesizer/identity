@@ -28,6 +28,9 @@ export async function runSessionsEffect(
     case 'sessions.session.delete':
       await db.delete(sessions).where(eq(sessions.id, effect.id));
       return;
+    case 'sessions.session.deleteAllOfAccount':
+      await db.delete(sessions).where(eq(sessions.accountId, effect.accountId));
+      return;
   }
 }
 

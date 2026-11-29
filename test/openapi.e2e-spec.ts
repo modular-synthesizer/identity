@@ -51,8 +51,21 @@ describe('OpenAPI contract', () => {
       'POST /sessions': 'signIn',
       'POST /sessions/current/token': 'refresh',
       'DELETE /sessions/current': 'signOut',
+      'DELETE /accounts/{id}/sessions': 'revokeSessions',
       'GET /accounts/me': 'getMyAccount',
       'PATCH /accounts/me': 'updateMyProfile',
+      'GET /accounts': 'listAccounts',
+      'GET /accounts/{id}': 'getAccount',
+      'GET /permissions': 'listPermissions',
+      'GET /roles': 'listRoles',
+      'POST /roles': 'createRole',
+      'GET /roles/{id}': 'getRole',
+      'PATCH /roles/{id}': 'updateRole',
+      'DELETE /roles/{id}': 'deleteRole',
+      'PUT /roles/{id}/permissions/{permission}': 'grantPermission',
+      'DELETE /roles/{id}/permissions/{permission}': 'revokePermission',
+      'PUT /accounts/{id}/roles/{roleId}': 'assignRole',
+      'DELETE /accounts/{id}/roles/{roleId}': 'unassignRole',
     });
     for (const [route, operation] of operations) {
       expect(operation.summary, route).toBeTruthy();
@@ -63,18 +76,24 @@ describe('OpenAPI contract', () => {
     expect(Object.keys(document.components.schemas).sort()).toEqual([
       'AccessToken',
       'Account',
+      'AccountDetails',
+      'AccountPage',
+      'AccountSummary',
       'Completion',
       'Confirmation',
       'Health',
       'JsonWebKeySet',
+      'Permission',
       'Problem',
+      'Role',
+      'RoleRef',
       'Session',
     ]);
     const body = (operation: Operation, status: string) =>
       operation.responses[status].content?.['application/json'].schema;
 
     expect(body(document.paths['/accounts/me'].get, '200')).toEqual({
-      $ref: '#/components/schemas/Account',
+      $ref: '#/components/schemas/AccountDetails',
     });
     expect(document.components.schemas.Completion.properties.account).toEqual({
       $ref: '#/components/schemas/Account',
@@ -147,11 +166,23 @@ describe('OpenAPI contract', () => {
         )
         .map(([route]) => route)
         .sort();
-    expect(securedBy('accessToken')).toEqual([
-      'DELETE /sessions/current',
-      'GET /accounts/me',
-      'PATCH /accounts/me',
-    ]);
+    expect(securedBy('accessToken')).toEqual(
+      operations
+        .map(([route]) => route)
+        .filter(
+          (route) =>
+            ![
+              'GET /health',
+              'GET /.well-known/jwks.json',
+              'POST /registrations',
+              'POST /registrations/confirmation',
+              'POST /registrations/completion',
+              'POST /sessions',
+              'POST /sessions/current/token',
+            ].includes(route),
+        )
+        .sort(),
+    );
     expect(securedBy('refreshToken')).toEqual(['POST /sessions/current/token']);
     expect(securedBy('completionToken')).toEqual([
       'POST /registrations/completion',
