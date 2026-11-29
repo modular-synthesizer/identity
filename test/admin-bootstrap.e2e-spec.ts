@@ -1,4 +1,5 @@
 import { bootstrapAdmin } from '../src/features/authorization/shell/bootstrap-admin.js';
+import { PERMISSION_CATALOG } from '../src/features/authorization/core/data/permissions.catalog.js';
 import { registerAccount } from './helpers/register.js';
 import { createTestApp, type TestApp } from './helpers/test-app.js';
 
@@ -36,12 +37,9 @@ describe('first administrator', () => {
     ).toBe('promoted');
 
     const accessToken = await renew(ada.refreshToken);
-    expect(claimsOf(accessToken).permissions).toEqual([
-      'accounts:read',
-      'roles:manage',
-      'roles:read',
-      'sessions:revoke',
-    ]);
+    expect(claimsOf(accessToken).permissions).toEqual(
+      PERMISSION_CATALOG.map(({ name }) => name).sort(),
+    );
     const roles = await t.inject({
       method: 'GET',
       url: '/roles',

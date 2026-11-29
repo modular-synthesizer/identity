@@ -5,6 +5,7 @@ import {
   rolePermissions,
   roles,
 } from '../../src/features/authorization/shell/db/authorization.tables.js';
+import { PERMISSION_CATALOG } from '../../src/features/authorization/core/data/permissions.catalog.js';
 import { newId } from '../../src/features/shared/shell/ids.js';
 import { registerAccount } from './register.js';
 import type { TestApp } from './test-app.js';
@@ -72,9 +73,5 @@ export async function registerWithPermissions(
   };
 }
 
-export const ALL_PERMISSIONS = [
-  'roles:read',
-  'roles:manage',
-  'accounts:read',
-  'sessions:revoke',
-];
+/** Every permission of the catalog. */
+export const ALL_PERMISSIONS = PERMISSION_CATALOG.map(({ name }) => name);
