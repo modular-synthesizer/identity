@@ -136,12 +136,34 @@ describe('sessions: sign-in, tokens, renewal and sign-out', () => {
         iss: 'http://localhost:3000',
         aud: 'synple',
         sub: adaId,
+        username: 'Ada_Lovelace',
         sid: expect.stringMatching(/^[0-9a-f-]{36}$/),
         jti: expect.stringMatching(/^[0-9a-f-]{36}$/),
         permissions: [],
         iat,
         exp: iat + 300,
       });
+    });
+
+    it('carries the username as it is at issue time', async () => {
+      const grace = await registerAccount(t, {
+        email: 'renamed@example.test',
+        username: 'Grace',
+      });
+      await t.inject({
+        method: 'PATCH',
+        url: '/accounts/me',
+        headers: bearer(grace.accessToken),
+        payload: { username: 'Grace_Hopper' },
+      });
+
+      const { accessToken } = (await renew(grace.refreshToken)).json();
+
+      const username = (token: string) =>
+        JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString())
+          .username;
+      expect(username(grace.accessToken)).toBe('Grace');
+      expect(username(accessToken)).toBe('Grace_Hopper');
     });
 
     it('publishes only public keys', async () => {

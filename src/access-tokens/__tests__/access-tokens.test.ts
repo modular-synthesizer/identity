@@ -11,6 +11,7 @@ const IAT = NOW.getTime() / 1000;
 
 const claims: AccessClaims = {
   sub: 'account-1',
+  username: 'Ada',
   sid: 'session-1',
   jti: 'token-1',
   permissions: ['trips:read'],

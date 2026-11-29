@@ -74,13 +74,14 @@ La session opaque de la v1 devient le **refresh token** : elle sert uniquement �
   |---|---|
   | `iss` | URL publique de l'environnement (`JWT_ISSUER`) |
   | `sub` | UUID du compte |
+  | `username` | nom d'utilisateur, tel qu'il est à l'émission (ajouté après la v2, voir plus bas) |
   | `aud` | audience unique de l'écosystème (`JWT_AUDIENCE`) |
   | `iat`, `exp` | émission et expiration, lues sur l'horloge injectée |
   | `jti` | UUIDv7 propre au jeton |
   | `sid` | UUID de la session qui l'a émis |
   | `permissions` | liste triée et dédoublonnée des permissions issues de tous les rôles du compte |
 
-- **Aucune donnée personnelle** dans le jeton : ni email ni nom d'utilisateur.
+- **Pas d'email** dans le jeton. Le nom d'utilisateur y figure depuis la migration de l'API Ruby (voir les notes d'implémentation).
 - Le JWT n'est **pas stocké** en base. Il n'existe pas de liste de révocation.
 
 ### Refresh token
@@ -236,6 +237,7 @@ Choix faits pendant l'implémentation, en complément des décisions ci-dessus :
 - **Règle du dernier administrateur** : elle ne s'applique que s'il existe au moins un administrateur. Tant que personne ne détient `roles:manage`, rien n'est bloqué.
 - **Concurrence** : chaque modification des rôles et la synchronisation du catalogue prennent un verrou consultatif Postgres (`pg_advisory_xact_lock`) dans leur transaction, pour que deux retraits simultanés ne laissent pas le système sans administrateur.
 - **Ordre des routes** : `GET /accounts/me` est déclaré avant `GET /accounts/:id`, et `:id` est validé comme UUID.
+- **`username` dans le JWT** (décidé lors du grilling de la migration de l'API Ruby, le 2026-11-29) : l'API doit afficher et chercher les membres par nom d'utilisateur sans interroger identity. Ce nom est déjà montré aux autres membres de l'application ; l'email reste exclu. Un changement de nom atteint les services en 5 minutes au plus.
 - **Rotation des clés** : voir [docs/runbooks/jwt-key-rotation.md](../runbooks/jwt-key-rotation.md).
 
 ## Notes complémentaires

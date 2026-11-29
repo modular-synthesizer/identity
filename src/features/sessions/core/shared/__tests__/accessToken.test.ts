@@ -3,6 +3,7 @@ import { accessClaims } from '../accessToken.js';
 describe('accessClaims', () => {
   const subject = {
     accountId: 'account-1',
+    username: 'Ada_Lovelace',
     sessionId: 'session-1',
     permissions: ['trips:read', 'roles:manage', 'trips:read'],
   };
@@ -16,6 +17,7 @@ describe('accessClaims', () => {
 
     expect(claims).toMatchObject({
       sub: 'account-1',
+      username: 'Ada_Lovelace',
       sid: 'session-1',
       jti: 'jti-1',
     });
@@ -38,9 +40,9 @@ describe('accessClaims', () => {
     expect(claims.exp - claims.iat).toBe(300);
   });
 
-  it('carries no personal data', () => {
+  it('carries the username, and no other personal data', () => {
     expect(
       Object.keys(accessClaims(subject, 'jti-1', new Date())).sort(),
-    ).toEqual(['exp', 'iat', 'jti', 'permissions', 'sid', 'sub']);
+    ).toEqual(['exp', 'iat', 'jti', 'permissions', 'sid', 'sub', 'username']);
   });
 });

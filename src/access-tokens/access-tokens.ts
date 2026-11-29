@@ -66,13 +66,14 @@ export class AccessTokens implements OnModuleInit {
 
   sign({
     sub,
+    username,
     sid,
     jti,
     permissions,
     iat,
     exp,
   }: AccessClaims): Promise<string> {
-    return new SignJWT({ sid, permissions })
+    return new SignJWT({ username, sid, permissions })
       .setProtectedHeader({
         alg: ACCESS_TOKEN_ALG,
         typ: ACCESS_TOKEN_TYP,

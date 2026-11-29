@@ -15,7 +15,7 @@ Le contrat OpenAPI 3.0 est servi partout sur `/docs-json` et `/docs-yaml` (le fr
 ## Jetons et permissions
 
 - La connexion et la complétion renvoient un **refresh token** (opaque, la session : 7 jours glissants, 30 jours au plus) et un **JWT d'accès** (EdDSA, 5 minutes). Seul `POST /sessions/current/token` accepte le refresh token ; toutes les autres routes exigent le JWT.
-- Le JWT porte `sub`, `sid`, `jti` et `permissions`, sans donnée personnelle. Tout service le vérifie localement avec les clés publiées sur `/.well-known/jwks.json` (algorithme `EdDSA`, `typ` `at+jwt`, `iss`, `aud`, `exp`). Code : [src/access-tokens/](src/access-tokens/), dont `@RequirePermissions(...)` pour protéger une route.
+- Le JWT porte `sub`, `username`, `sid`, `jti` et `permissions`, sans email. Tout service le vérifie localement avec les clés publiées sur `/.well-known/jwks.json` (algorithme `EdDSA`, `typ` `at+jwt`, `iss`, `aud`, `exp`). Code : [src/access-tokens/](src/access-tokens/), dont `@RequirePermissions(...)` pour protéger une route.
 - Les permissions sont déclarées dans [permissions.catalog.ts](src/features/authorization/core/data/permissions.catalog.ts) et synchronisées en base au build ; les rôles et leurs permissions s'administrent par l'API. Un retrait de droits s'applique au prochain renouvellement du JWT, en 5 minutes au plus.
 
 Les logs passent par `RedactingLogger` (`src/logging/`), qui masque les emails (`v***@domaine`) dans tout ce qui est écrit ; en production, ils sont au format JSON. Les erreurs inattendues sont décrites sans les paramètres de requête SQL. Les codes, jetons et mots de passe ne sont jamais logués.
