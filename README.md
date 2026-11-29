@@ -48,6 +48,7 @@ Sans `JWT_SIGNING_KEY`, une clé est générée au démarrage : les JWT ne survi
 | `pnpm db:migrate` | Applique les migrations (`DATABASE_URL_UNPOOLED`, ou à défaut `DATABASE_URL`) |
 | `pnpm permissions:sync` | Synchronise la table `permissions` avec le catalogue (code compilé : `pnpm build` avant) |
 | `pnpm admin:bootstrap --email <email>` | Donne le rôle `admin` à un compte existant, si aucun compte ne détient `roles:manage` (code compilé) |
+| `pnpm accounts:export --out <fichier>` | Écrit `[{ sub, email }]` de tous les comptes, pour le rattachement des comptes de l'API Ruby (code compilé ; le fichier contient des emails : le supprimer après l'import) |
 | `pnpm jwt:generate-key` | Génère une clé Ed25519 pour `JWT_SIGNING_KEY` |
 
 ## Configuration

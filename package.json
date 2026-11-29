@@ -27,7 +27,8 @@
     "lint:core": "! grep -rnE \"from .*(/shell/|@nestjs|drizzle-orm|node:)\" src/features/*/core --include=*.ts --exclude-dir=__tests__",
     "jwt:generate-key": "node scripts/generate-jwt-key.mjs",
     "permissions:sync": "node dist/cli/sync-permissions.js",
-    "admin:bootstrap": "node dist/cli/bootstrap-admin.js"
+    "admin:bootstrap": "node dist/cli/bootstrap-admin.js",
+    "accounts:export": "node dist/cli/export-accounts.js"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",
