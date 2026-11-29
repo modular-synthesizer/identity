@@ -68,8 +68,10 @@ describe('registration: happy path', () => {
     expect(completion.statusCode).toBe(201);
     const body = completion.json();
     expect(body).toEqual({
-      token: expect.any(String),
-      expiresAt: '2026-01-08T00:00:00.000Z',
+      refreshToken: expect.any(String),
+      refreshExpiresAt: '2026-01-08T00:00:00.000Z',
+      accessToken: expect.any(String),
+      accessExpiresAt: '2026-01-01T00:05:00.000Z',
       account: {
         id: expect.stringMatching(/^[0-9a-f-]{36}$/),
         email: 'ada@example.test',
@@ -91,7 +93,7 @@ describe('registration: happy path', () => {
       .select()
       .from(sessions)
       .where(eq(sessions.accountId, account.id));
-    expect(session.tokenHash).not.toBe(body.token);
+    expect(session.tokenHash).not.toBe(body.refreshToken);
   });
 
   it('accepts the code typed in lower case and without the dash', async () => {

@@ -2,15 +2,30 @@ import { z } from 'zod';
 import { passwordDto } from '../../../accounts/shell/http/account.dto.js';
 import { emailInput } from '../../../shared/shell/http/email.dto.js';
 
-export const sessionDto = z
+export const accessTokenDto = z
   .object({
-    token: z
+    accessToken: z
       .string()
-      .describe('Bearer token, shown once: only its hash is stored.'),
-    expiresAt: z.iso
+      .describe(
+        'JWT (EdDSA), to send as `Authorization: Bearer` to every route and service. ' +
+          'Lives 5 minutes: renew it with the refresh token.',
+      ),
+    accessExpiresAt: z.iso.datetime(),
+  })
+  .meta({ id: 'AccessToken' });
+
+export const sessionDto = accessTokenDto
+  .extend({
+    refreshToken: z
+      .string()
+      .describe(
+        'Opaque, shown once: only its hash is stored. Only accepted by ' +
+          '`POST /sessions/current/token`.',
+      ),
+    refreshExpiresAt: z.iso
       .datetime()
       .describe(
-        'Pushed back to 7 days after each use, up to 30 days after sign-in.',
+        'Pushed back to 7 days after each renewal, up to 30 days after sign-in.',
       ),
   })
   .meta({ id: 'Session' });
@@ -21,5 +36,6 @@ export const signInDto = z.strictObject({
   password: passwordDto,
 });
 
+export type AccessTokenDto = z.infer<typeof accessTokenDto>;
 export type SessionDto = z.infer<typeof sessionDto>;
 export type SignInDto = z.infer<typeof signInDto>;

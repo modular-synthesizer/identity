@@ -13,11 +13,11 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import { ApiProblemResponse } from '../../../../problem/problem.openapi.js';
-import type { Session } from '../../../sessions/core/data/Session.type.js';
 import {
-  CurrentSession,
-  SessionGuard,
-} from '../../../sessions/shell/http/session.guard.js';
+  AccessTokenGuard,
+  CurrentAuth,
+} from '../../../../access-tokens/access-token.guard.js';
+import type { AccessTokenSubject } from '../../../../access-tokens/access-tokens.js';
 import { AccountsService } from '../accounts.service.js';
 import {
   type AccountDto,
@@ -27,8 +27,8 @@ import {
 } from './account.dto.js';
 
 @ApiTags('accounts')
-@ApiBearerAuth()
-@UseGuards(SessionGuard)
+@ApiBearerAuth('accessToken')
+@UseGuards(AccessTokenGuard)
 @ApiProblemResponse(401, ['session/unauthenticated'])
 @Controller('accounts')
 export class AccountsController {
@@ -40,8 +40,8 @@ export class AccountsController {
   @Get('me')
   @ApiOperation({ summary: 'Returns the account of the signed-in user' })
   @ApiOkResponse({ standardSchema: accountDto })
-  getMyAccount(@CurrentSession() session: Session): Promise<AccountDto> {
-    return this.accounts.get(session.accountId);
+  getMyAccount(@CurrentAuth() auth: AccessTokenSubject): Promise<AccountDto> {
+    return this.accounts.get(auth.accountId);
   }
 
   /** Changes the profile of the signed-in user. Fields left out are kept. */
@@ -59,9 +59,9 @@ export class AccountsController {
   )
   @ApiProblemResponse(409, ['account/username-taken'])
   updateMyProfile(
-    @CurrentSession() session: Session,
+    @CurrentAuth() auth: AccessTokenSubject,
     @Body({ schema: updateProfileDto }) body: UpdateProfileDto,
   ): Promise<AccountDto> {
-    return this.accounts.updateProfile(session.accountId, body);
+    return this.accounts.updateProfile(auth.accountId, body);
   }
 }

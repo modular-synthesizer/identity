@@ -38,7 +38,7 @@ export const completeDto = z.strictObject({
   password: passwordDto,
 });
 
-/** The session opened by the completion, and the account it created. */
+/** The session opened by the completion, its first access token, and the account created. */
 export const completionDto = sessionDto
   .extend({ account: accountDto })
   .meta({ id: 'Completion' });

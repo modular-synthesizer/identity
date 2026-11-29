@@ -12,6 +12,7 @@ import { accounts } from '../../accounts/shell/db/accounts.table.js';
 import { accountProblems } from '../../accounts/shell/http/account.errors.js';
 import { hashPassword } from '../../accounts/shell/crypto/password.js';
 import { toAccountDto } from '../../accounts/shell/http/account.dto.js';
+import { AccessTokenIssuer } from '../../sessions/shell/access-token.issuer.js';
 import { newId } from '../../shared/shell/ids.js';
 import {
   generateSecretToken,
@@ -48,6 +49,7 @@ export class RegistrationsService {
     @Inject(RegistrationsEffects)
     private readonly effects: RegistrationsEffects,
     @Inject(Clock) private readonly clock: Clock,
+    @Inject(AccessTokenIssuer) private readonly issuer: AccessTokenIssuer,
   ) {}
 
   async preRegister(rawEmail: string): Promise<void> {
@@ -140,10 +142,13 @@ export class RegistrationsService {
     if (!decision.ok) throw completionProblems[decision.error]();
 
     await this.effects.runAll(decision.effects);
+    const { session, account } = decision.value;
     return {
-      token: sessionToken,
-      expiresAt: decision.value.session.expiresAt.toISOString(),
-      account: toAccountDto(decision.value.account),
+      refreshToken: sessionToken,
+      refreshExpiresAt: session.expiresAt.toISOString(),
+      // After the commit: the token carries the roles the transaction gave the account.
+      ...(await this.issuer.issue(session)),
+      account: toAccountDto(account),
     };
   }
 }

@@ -11,7 +11,7 @@ describe('accounts: profile edit', () => {
       email: 'grace@example.test',
       username: 'Grace',
     });
-    ({ token } = await registerAccount(t, {
+    ({ accessToken: token } = await registerAccount(t, {
       email: 'ada@example.test',
       username: 'Ada',
     }));

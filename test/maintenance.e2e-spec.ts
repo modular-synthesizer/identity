@@ -67,7 +67,7 @@ describe('maintenance: nightly purge', () => {
         await t.inject({
           method: 'GET',
           url: '/accounts/me',
-          headers: { authorization: `Bearer ${fresh.json().token}` },
+          headers: { authorization: `Bearer ${fresh.json().accessToken}` },
         })
       ).statusCode,
     ).toBe(200);

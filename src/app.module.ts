@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
+import { AccessTokensModule } from './access-tokens/access-tokens.module.js';
 import { ClockModule } from './clock/clock.js';
 import { validateEnv } from './config/env.js';
 import { DatabaseModule } from './database/database.module.js';
@@ -15,6 +16,7 @@ import { SessionsModule } from './features/sessions/shell/sessions.module.js';
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
     ClockModule,
     DatabaseModule,
+    AccessTokensModule,
     MailingModule,
     RegistrationsModule,
     SessionsModule,

@@ -44,10 +44,12 @@ describe('OpenAPI contract', () => {
       ),
     ).toEqual({
       'GET /health': 'checkHealth',
+      'GET /.well-known/jwks.json': 'jwks',
       'POST /registrations': 'preRegister',
       'POST /registrations/confirmation': 'confirm',
       'POST /registrations/completion': 'complete',
       'POST /sessions': 'signIn',
+      'POST /sessions/current/token': 'refresh',
       'DELETE /sessions/current': 'signOut',
       'GET /accounts/me': 'getMyAccount',
       'PATCH /accounts/me': 'updateMyProfile',
@@ -59,10 +61,12 @@ describe('OpenAPI contract', () => {
 
   it('returns named schemas', () => {
     expect(Object.keys(document.components.schemas).sort()).toEqual([
+      'AccessToken',
       'Account',
       'Completion',
       'Confirmation',
       'Health',
+      'JsonWebKeySet',
       'Problem',
       'Session',
     ]);
@@ -115,19 +119,41 @@ describe('OpenAPI contract', () => {
     ]);
   });
 
-  it('documents session tokens as opaque bearer tokens, not JWTs', () => {
-    expect(document.components.securitySchemes.bearer).toEqual({
-      type: 'http',
-      scheme: 'bearer',
-      description: expect.any(String),
+  it('documents which token each route takes', () => {
+    expect(document.components.securitySchemes).toEqual({
+      accessToken: {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+        description: expect.any(String),
+      },
+      refreshToken: {
+        type: 'http',
+        scheme: 'bearer',
+        description: expect.any(String),
+      },
+      completionToken: {
+        type: 'http',
+        scheme: 'bearer',
+        description: expect.any(String),
+      },
     });
-    const secured = operations
-      .filter(([, operation]) => operation.security)
-      .map(([route]) => route);
-    expect(secured.sort()).toEqual([
+    const securedBy = (scheme: string) =>
+      operations
+        .filter(([, operation]) =>
+          (operation.security as Record<string, unknown>[] | undefined)?.some(
+            (requirement) => scheme in requirement,
+          ),
+        )
+        .map(([route]) => route)
+        .sort();
+    expect(securedBy('accessToken')).toEqual([
       'DELETE /sessions/current',
       'GET /accounts/me',
       'PATCH /accounts/me',
+    ]);
+    expect(securedBy('refreshToken')).toEqual(['POST /sessions/current/token']);
+    expect(securedBy('completionToken')).toEqual([
       'POST /registrations/completion',
     ]);
   });

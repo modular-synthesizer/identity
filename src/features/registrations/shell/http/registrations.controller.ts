@@ -86,7 +86,7 @@ export class RegistrationsController {
 
   /** Creates the account and signs the user in. */
   @Post('completion')
-  @ApiBearerAuth()
+  @ApiBearerAuth('completionToken')
   @ApiOperation({
     summary: 'Creates the account and signs the user in',
     description:

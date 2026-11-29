@@ -13,9 +13,10 @@ import { authenticate } from '../core/processes/authenticate.process.js';
 import { signIn } from '../core/processes/signIn.process.js';
 import { signOut } from '../core/processes/signOut.process.js';
 import { sessions } from './db/sessions.table.js';
+import { AccessTokenIssuer } from './access-token.issuer.js';
 import { SessionsEffects } from './effect.js';
 import { sessionProblems } from './http/session.errors.js';
-import type { SessionDto } from './http/session.dto.js';
+import type { AccessTokenDto, SessionDto } from './http/session.dto.js';
 
 @Injectable()
 export class SessionsService {
@@ -23,6 +24,7 @@ export class SessionsService {
     @InjectDrizzle() private readonly db: Database,
     @Inject(SessionsEffects) private readonly effects: SessionsEffects,
     @Inject(Clock) private readonly clock: Clock,
+    @Inject(AccessTokenIssuer) private readonly issuer: AccessTokenIssuer,
   ) {}
 
   async signIn(email: string, password: string): Promise<SessionDto> {
@@ -45,10 +47,18 @@ export class SessionsService {
     if (!decision.ok) throw sessionProblems[decision.error]();
 
     await this.effects.runAll(decision.effects);
-    return { token, expiresAt: decision.value.session.expiresAt.toISOString() };
+    const { session } = decision.value;
+    return {
+      refreshToken: token,
+      refreshExpiresAt: session.expiresAt.toISOString(),
+      ...(await this.issuer.issue(session)),
+    };
   }
 
-  /** The valid session of a bearer token; throws `session/unauthenticated` otherwise. */
+  /**
+   * The valid session of a refresh token, its use recorded; throws `session/unauthenticated`
+   * otherwise.
+   */
   async authenticate(token: string | undefined): Promise<Session> {
     const [session] =
       token === undefined
@@ -65,7 +75,13 @@ export class SessionsService {
     return decision.value.session;
   }
 
-  async signOut(session: Session): Promise<void> {
-    await this.effects.runAll(signOut(session).effects);
+  /** A new access token for a session already authenticated by its refresh token. */
+  refresh(session: Session): Promise<AccessTokenDto> {
+    return this.issuer.issue(session);
+  }
+
+  /** Deletes the session: its refresh token stops working at once. */
+  async signOut(sessionId: string): Promise<void> {
+    await this.effects.runAll(signOut({ id: sessionId }).effects);
   }
 }

@@ -1,4 +1,4 @@
-import { validateEnv } from '../env.js';
+import { jwtIssuer, validateEnv } from '../env.js';
 
 const valid = {
   DATABASE_URL: 'postgres://user:pass@localhost:5432/identity',
@@ -46,5 +46,71 @@ describe('validateEnv', () => {
     expect(() => validateEnv({})).toThrow(
       /DATABASE_URL[\s\S]*SMTP_URL[\s\S]*MAIL_FROM/,
     );
+  });
+
+  describe('access token settings', () => {
+    const privateJwk = {
+      kty: 'OKP',
+      crv: 'Ed25519',
+      kid: 'key-1',
+      x: 'public-part',
+      d: 'private-part',
+    };
+
+    it('parses the signing key from JSON', () => {
+      expect(
+        validateEnv({ ...valid, JWT_SIGNING_KEY: JSON.stringify(privateJwk) })
+          .JWT_SIGNING_KEY,
+      ).toMatchObject(privateJwk);
+    });
+
+    it('refuses a signing key that is not a private Ed25519 JWK', () => {
+      for (const key of [
+        'not json',
+        JSON.stringify({ ...privateJwk, crv: 'P-256' }),
+        JSON.stringify({ ...privateJwk, d: undefined }),
+        JSON.stringify({ ...privateJwk, kid: undefined }),
+      ]) {
+        expect(() => validateEnv({ ...valid, JWT_SIGNING_KEY: key })).toThrow(
+          /JWT_SIGNING_KEY/,
+        );
+      }
+    });
+
+    it('refuses a private key as the previous public key', () => {
+      expect(() =>
+        validateEnv({
+          ...valid,
+          JWT_PREVIOUS_PUBLIC_KEY: JSON.stringify(privateJwk),
+        }),
+      ).toThrow(/JWT_PREVIOUS_PUBLIC_KEY/);
+    });
+
+    it('requires a signing key on Vercel, and an issuer in production', () => {
+      expect(() => validateEnv({ ...valid, VERCEL_ENV: 'preview' })).toThrow(
+        /JWT_SIGNING_KEY/,
+      );
+      expect(() =>
+        validateEnv({
+          ...valid,
+          VERCEL_ENV: 'production',
+          JWT_SIGNING_KEY: JSON.stringify(privateJwk),
+        }),
+      ).toThrow(/JWT_ISSUER/);
+    });
+
+    it('defaults the audience to "synple"', () => {
+      expect(validateEnv(valid).JWT_AUDIENCE).toBe('synple');
+    });
+
+    it('derives the issuer when it is not set', () => {
+      expect(jwtIssuer({ PORT: 3000 })).toBe('http://localhost:3000');
+      expect(
+        jwtIssuer({ PORT: 3000, VERCEL_URL: 'identity-abc.vercel.app' }),
+      ).toBe('https://identity-abc.vercel.app');
+      expect(
+        jwtIssuer({ PORT: 3000, JWT_ISSUER: 'https://auth.example.test/' }),
+      ).toBe('https://auth.example.test');
+    });
   });
 });

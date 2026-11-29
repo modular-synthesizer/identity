@@ -22,7 +22,8 @@ export async function registerAccount(
     password = A_PASSWORD,
   }: { email: string; username: string; password?: string },
 ): Promise<{
-  token: string;
+  refreshToken: string;
+  accessToken: string;
   account: { id: string; email: string; username: string };
 }> {
   await t.inject({

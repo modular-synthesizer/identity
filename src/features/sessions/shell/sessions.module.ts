@@ -1,13 +1,19 @@
 import { Module } from '@nestjs/common';
+import { AccessTokenIssuer } from './access-token.issuer.js';
 import { SessionsEffects } from './effect.js';
-import { SessionGuard } from './http/session.guard.js';
+import { RefreshTokenGuard } from './http/refresh-token.guard.js';
 import { SessionsController } from './http/sessions.controller.js';
 import { SessionsService } from './sessions.service.js';
 
 @Module({
   controllers: [SessionsController],
-  providers: [SessionsService, SessionsEffects, SessionGuard],
-  // Other features protect their routes with `SessionGuard`, which needs `SessionsService`.
-  exports: [SessionsService, SessionGuard],
+  providers: [
+    SessionsService,
+    SessionsEffects,
+    RefreshTokenGuard,
+    AccessTokenIssuer,
+  ],
+  // The completion opens a session too, and hands out its access token.
+  exports: [AccessTokenIssuer],
 })
 export class SessionsModule {}

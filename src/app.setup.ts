@@ -36,20 +36,46 @@ export function configureApp(
   const document = new DocumentBuilder()
     .setTitle('identity')
     .setDescription(
-      'Registration, sign-in, sessions and profile of Synple users. ' +
+      'Registration, sign-in, sessions, profile and permissions of Synple users. ' +
         'Every error is an RFC 9457 `application/problem+json` body (`Problem`), ' +
         'whose `code` is stable.',
     )
-    .setVersion('1')
-    .addBearerAuth({
-      type: 'http',
-      scheme: 'bearer',
-      // Opaque random tokens, only their hash is stored: not JWTs.
-      bearerFormat: undefined,
-      description:
-        'A session token (from `POST /sessions` or the completion), or, on ' +
-        '`POST /registrations/completion` only, the completion token.',
-    })
+    .setVersion('2')
+    .addBearerAuth(
+      {
+        type: 'http',
+        scheme: 'bearer',
+        bearerFormat: 'JWT',
+        description:
+          'An access token (JWT signed with EdDSA, 5 minutes), from the sign-in, the ' +
+          'completion or `POST /sessions/current/token`. Its public keys are at ' +
+          '`/.well-known/jwks.json`.',
+      },
+      'accessToken',
+    )
+    .addBearerAuth(
+      {
+        type: 'http',
+        scheme: 'bearer',
+        // Opaque random tokens, only their hash is stored: not JWTs.
+        bearerFormat: undefined,
+        description:
+          'The refresh token (opaque), from the sign-in or the completion. Only ' +
+          '`POST /sessions/current/token` accepts it.',
+      },
+      'refreshToken',
+    )
+    .addBearerAuth(
+      {
+        type: 'http',
+        scheme: 'bearer',
+        // Opaque random tokens, only their hash is stored: not JWTs.
+        bearerFormat: undefined,
+        description:
+          'The completion token (opaque), from `POST /registrations/confirmation`.',
+      },
+      'completionToken',
+    )
     .build();
   SwaggerModule.setup(
     'docs',
