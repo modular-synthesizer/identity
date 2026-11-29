@@ -12,6 +12,7 @@ import { accounts } from '../../accounts/shell/db/accounts.table.js';
 import { accountProblems } from '../../accounts/shell/http/account.errors.js';
 import { hashPassword } from '../../accounts/shell/crypto/password.js';
 import { toAccountDto } from '../../accounts/shell/http/account.dto.js';
+import { defaultRoleIds } from '../../authorization/shell/queries.js';
 import { AccessTokenIssuer } from '../../sessions/shell/access-token.issuer.js';
 import { newId } from '../../shared/shell/ids.js';
 import {
@@ -127,7 +128,10 @@ export class RegistrationsService {
 
     const decision = complete(
       preRegistration,
-      { usernameTaken: taken !== undefined },
+      {
+        usernameTaken: taken !== undefined,
+        defaultRoleIds: await defaultRoleIds(this.db),
+      },
       {
         username: body.username,
         passwordHash: await hashPassword(body.password),

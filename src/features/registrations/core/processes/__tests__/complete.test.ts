@@ -12,7 +12,7 @@ describe('complete', () => {
     sessionId: 'ses-1',
     sessionTokenHash: 'session-hash',
   };
-  const free = { usernameTaken: false };
+  const free = { usernameTaken: false, defaultRoleIds: [] };
 
   it('consumes the pre-registration, creates the account and opens a 7-day session', () => {
     const decision = complete(confirmed, free, profile, secrets, NOW);
@@ -84,11 +84,41 @@ describe('complete', () => {
 
   it('refuses a taken username without consuming the token', () => {
     expect(
-      complete(confirmed, { usernameTaken: true }, profile, secrets, NOW),
+      complete(
+        confirmed,
+        { ...free, usernameTaken: true },
+        profile,
+        secrets,
+        NOW,
+      ),
     ).toEqual({
       ok: false,
       error: 'username-taken',
       effects: [],
+    });
+  });
+
+  it('gives the new account every default role, in the same transaction', () => {
+    const decision = complete(
+      confirmed,
+      { ...free, defaultRoleIds: ['role-1', 'role-2'] },
+      profile,
+      secrets,
+      NOW,
+    );
+
+    expect(decision.effects.map(({ type }) => type)).toEqual([
+      'registrations.preRegistration.consume',
+      'accounts.account.create',
+      'authorization.account.assignRole',
+      'authorization.account.assignRole',
+      'sessions.session.create',
+    ]);
+    expect(decision.effects).toContainEqual({
+      type: 'authorization.account.assignRole',
+      accountId: 'acc-1',
+      roleId: 'role-2',
+      assignedAt: NOW,
     });
   });
 });

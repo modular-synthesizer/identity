@@ -25,7 +25,8 @@
     "typecheck": "tsc --noEmit",
     "lint:inject": "node scripts/lint-inject.mjs",
     "lint:core": "! grep -rnE \"from .*(/shell/|@nestjs|drizzle-orm|node:)\" src/features/*/core --include=*.ts --exclude-dir=__tests__",
-    "jwt:generate-key": "node scripts/generate-jwt-key.mjs"
+    "jwt:generate-key": "node scripts/generate-jwt-key.mjs",
+    "permissions:sync": "node dist/cli/sync-permissions.js"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

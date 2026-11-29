@@ -9,8 +9,12 @@ import type { PreRegistration } from '../data/PreRegistration.type.js';
 
 export type CompletionProfile = { username: string; passwordHash: string };
 
-/** What the shell found out about existing accounts. */
-export type CompletionConflicts = { usernameTaken: boolean };
+/** What the shell found out about existing accounts and roles. */
+export type CompletionContext = {
+  usernameTaken: boolean;
+  /** The roles marked as default: the new account receives them. */
+  defaultRoleIds: readonly string[];
+};
 
 /** Fresh identifiers drawn by the shell. */
 export type CompletionSecrets = {
@@ -24,7 +28,7 @@ export type CompleteError = 'invalid-completion-token' | 'username-taken';
 export type CompleteFct = (
   /** The pre-registration whose completion token was presented, if any. */
   preRegistration: PreRegistration | undefined,
-  conflicts: CompletionConflicts,
+  context: CompletionContext,
   profile: CompletionProfile,
   secrets: CompletionSecrets,
   now: Date,
@@ -35,8 +39,8 @@ export type CompleteFct = (
 >;
 
 /**
- * Consumes the completion token, creates the account and signs the user in; the shell
- * runs the three effects in one transaction.
+ * Consumes the completion token, creates the account, gives it the default roles and signs
+ * the user in; the shell runs the effects in one transaction.
  * - The token must exist and be unexpired (one hour after the confirmation).
  * - A taken username (case ignored) is refused without consuming the token, so the user
  *   can retry with another one.
@@ -45,7 +49,7 @@ export type CompleteFct = (
  */
 export const complete: CompleteFct = (
   preRegistration,
-  conflicts,
+  context,
   profile,
   secrets,
   now,
@@ -57,7 +61,7 @@ export const complete: CompleteFct = (
   ) {
     return refuse('invalid-completion-token');
   }
-  if (conflicts.usernameTaken) return refuse('username-taken');
+  if (context.usernameTaken) return refuse('username-taken');
 
   const account: Account = {
     id: secrets.accountId,
@@ -81,6 +85,12 @@ export const complete: CompleteFct = (
       completionTokenHash: preRegistration.completionTokenHash,
     },
     { type: 'accounts.account.create', account },
+    ...context.defaultRoleIds.map((roleId): RegistrationsEffect => ({
+      type: 'authorization.account.assignRole',
+      accountId: account.id,
+      roleId,
+      assignedAt: now,
+    })),
     { type: 'sessions.session.create', session },
   ]);
 };

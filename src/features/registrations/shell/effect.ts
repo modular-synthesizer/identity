@@ -3,6 +3,7 @@ import { InjectDrizzle } from '@nestjs/drizzle';
 import { Mailer } from '@nestjs/mail';
 import { and, eq, gt, lt, sql } from 'drizzle-orm';
 import type { Database } from '../../../database/database.module.js';
+import { runAuthorizationEffect } from '../../authorization/shell/effect.js';
 import { runAccountsEffect } from '../../accounts/shell/effect.js';
 import { runSessionsEffect } from '../../sessions/shell/effect.js';
 import type { RegistrationsEffect } from '../core/data/Effect.type.js';
@@ -125,6 +126,8 @@ export class RegistrationsEffects {
         return runAccountsEffect(tx, effect);
       case 'sessions.session.create':
         return runSessionsEffect(tx, effect);
+      case 'authorization.account.assignRole':
+        return runAuthorizationEffect(tx, effect);
     }
   }
 }

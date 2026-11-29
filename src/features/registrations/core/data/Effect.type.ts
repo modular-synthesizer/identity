@@ -1,3 +1,4 @@
+import type { AuthorizationEffect } from '../../../authorization/core/data/Effect.type.js';
 import type { AccountsEffect } from '../../../accounts/core/data/Effect.type.js';
 import type { SessionsEffect } from '../../../sessions/core/data/Effect.type.js';
 import type { PreRegistration } from './PreRegistration.type.js';
@@ -48,4 +49,5 @@ export type RegistrationsEffect =
   /** Tells the owner of an account that someone tried to register with their email. */
   | { type: 'registrations.accountExists.send'; email: string }
   | AccountsEffect
+  | Extract<AuthorizationEffect, { type: 'authorization.account.assignRole' }>
   | SessionsEffect;

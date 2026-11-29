@@ -17,6 +17,7 @@ import { configureApp } from '../../src/app.setup.js';
 import { Clock } from '../../src/clock/clock.js';
 import type { Database } from '../../src/database/database.module.js';
 import * as schema from '../../src/database/schema.js';
+import { syncPermissionCatalog } from '../../src/features/authorization/shell/catalog-sync.js';
 import { FakeClock } from './fake-clock.js';
 
 export { TEST_CRON_SECRET } from './test-env.js';
@@ -43,6 +44,8 @@ export async function createTestApp(): Promise<TestApp> {
   await migrate(db, {
     migrationsFolder: join(import.meta.dirname, '../../drizzle'),
   });
+  // As the build does after the migrations.
+  await syncPermissionCatalog(db);
 
   const mailbox = new InMemoryMailTransport();
   const clock = new FakeClock();
