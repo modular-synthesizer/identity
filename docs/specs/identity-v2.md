@@ -225,10 +225,23 @@ Les principes de la v1 s'appliquent : on vérifie des comportements observables,
 - Journal d'audit des changements de droits.
 - Les points « hors périmètre » de la v1 qui ne sont pas traités ici le restent (mot de passe oublié, suppression de compte, limitation de débit…).
 
+## Notes d'implémentation
+
+Choix faits pendant l'implémentation, en complément des décisions ci-dessus :
+
+- **Bibliothèque JWT** : `jose`. `@nestjs/authentication` est un framework complet (sessions, connexion, refresh tokens, guard global) qui remplacerait la v1, et sa documentation ne mentionne pas EdDSA. `@nestjs/authorization` raisonne en *policies* sur un utilisateur chargé en base, pas sur une liste de permissions dans un claim.
+- **`JWT_SIGNING_KEY`** est obligatoire sur tout déploiement Vercel, Preview compris : une clé générée au démarrage différerait d'une instance de fonction à l'autre.
+- **`JWT_ISSUER`** est obligatoire en production. Ailleurs, il vaut par défaut `https://$VERCEL_URL` sur Vercel, et `http://localhost:$PORT` en local.
+- **Script du premier administrateur** : si un rôle `admin` existe déjà, il est réutilisé et complété de toutes les permissions du catalogue.
+- **Règle du dernier administrateur** : elle ne s'applique que s'il existe au moins un administrateur. Tant que personne ne détient `roles:manage`, rien n'est bloqué.
+- **Concurrence** : chaque modification des rôles et la synchronisation du catalogue prennent un verrou consultatif Postgres (`pg_advisory_xact_lock`) dans leur transaction, pour que deux retraits simultanés ne laissent pas le système sans administrateur.
+- **Ordre des routes** : `GET /accounts/me` est déclaré avant `GET /accounts/:id`, et `:id` est validé comme UUID.
+- **Rotation des clés** : voir [docs/runbooks/jwt-key-rotation.md](../runbooks/jwt-key-rotation.md).
+
 ## Notes complémentaires
 
 - **À vérifier tôt** :
-  1. Les paquets `@nestjs/authentication` et `@nestjs/authorization` couvrent-ils la vérification d'un JWT EdDSA et le contrôle des permissions ? Sinon, on utilise `jose` derrière un guard maison.
+  1. ~~Les paquets `@nestjs/authentication` et `@nestjs/authorization` couvrent-ils la vérification d'un JWT EdDSA et le contrôle des permissions ? Sinon, on utilise `jose` derrière un guard maison.~~ Non : voir les notes d'implémentation.
   2. Le JWKS reste-t-il servi à la racine (`/.well-known/jwks.json`) dans le déploiement Vercel ?
 - **Risques acceptés** :
   - **Délai de prise d'effet** : un retrait de droits ou une révocation de session met jusqu'à 5 minutes à s'appliquer.
