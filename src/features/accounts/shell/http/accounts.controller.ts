@@ -1,21 +1,9 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Inject,
-  Patch,
-  UseGuards,
-} from '@nestjs/common';
-import {
-  ApiBearerAuth,
-  ApiOkResponse,
-  ApiOperation,
-  ApiTags,
-} from '@nestjs/swagger';
+import { Body, Controller, Get, Inject, Patch } from '@nestjs/common';
+import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
 import { ApiProblemResponse } from '../../../../problem/problem.openapi.js';
 import {
-  AccessTokenGuard,
   CurrentAuth,
+  RequirePermissions,
 } from '../../../../access-tokens/access-token.guard.js';
 import type { AccessTokenSubject } from '../../../../access-tokens/access-tokens.js';
 import { AccountsService } from '../accounts.service.js';
@@ -27,9 +15,6 @@ import {
 } from './account.dto.js';
 
 @ApiTags('accounts')
-@ApiBearerAuth('accessToken')
-@UseGuards(AccessTokenGuard)
-@ApiProblemResponse(401, ['session/unauthenticated'])
 @Controller('accounts')
 export class AccountsController {
   constructor(
@@ -38,6 +23,7 @@ export class AccountsController {
 
   /** The account of the signed-in user. */
   @Get('me')
+  @RequirePermissions()
   @ApiOperation({ summary: 'Returns the account of the signed-in user' })
   @ApiOkResponse({ standardSchema: accountDto })
   getMyAccount(@CurrentAuth() auth: AccessTokenSubject): Promise<AccountDto> {
@@ -46,6 +32,7 @@ export class AccountsController {
 
   /** Changes the profile of the signed-in user. Fields left out are kept. */
   @Patch('me')
+  @RequirePermissions()
   @ApiOperation({
     summary: 'Changes the profile of the signed-in user',
     description:

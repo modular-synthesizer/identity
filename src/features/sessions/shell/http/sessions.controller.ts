@@ -17,8 +17,8 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import {
-  AccessTokenGuard,
   CurrentAuth,
+  RequirePermissions,
 } from '../../../../access-tokens/access-token.guard.js';
 import type { AccessTokenSubject } from '../../../../access-tokens/access-tokens.js';
 import { ApiProblemResponse } from '../../../../problem/problem.openapi.js';
@@ -79,8 +79,7 @@ export class SessionsController {
   /** Signs out the current device: its refresh token stops working at once. */
   @Delete('current')
   @HttpCode(HttpStatus.NO_CONTENT)
-  @UseGuards(AccessTokenGuard)
-  @ApiBearerAuth('accessToken')
+  @RequirePermissions()
   @ApiOperation({
     summary: 'Signs out the current device',
     description:
@@ -88,7 +87,6 @@ export class SessionsController {
       'the access token itself expires within 5 minutes. Other devices stay signed in.',
   })
   @ApiNoContentResponse({ description: 'Signed out.' })
-  @ApiProblemResponse(401, ['session/unauthenticated'])
   async signOut(@CurrentAuth() auth: AccessTokenSubject): Promise<void> {
     await this.sessions.signOut(auth.sessionId);
   }
