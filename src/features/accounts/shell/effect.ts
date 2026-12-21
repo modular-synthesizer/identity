@@ -47,6 +47,12 @@ export async function runAccountsEffect(
         .set({ registrationNoticeSentAt: effect.at })
         .where(eq(accounts.id, effect.id));
       return;
+    case 'accounts.account.updatePassword':
+      await db
+        .update(accounts)
+        .set({ passwordHash: effect.passwordHash, updatedAt: effect.updatedAt })
+        .where(eq(accounts.id, effect.id));
+      return;
   }
 }
 
