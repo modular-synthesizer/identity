@@ -7,5 +7,6 @@ export {
   rolePermissions,
   roles,
 } from '../features/authorization/shell/db/authorization.tables.js';
+export { passwordResets } from '../features/password-resets/shell/db/passwordResets.table.js';
 export { preRegistrations } from '../features/registrations/shell/db/preRegistrations.table.js';
 export { sessions } from '../features/sessions/shell/db/sessions.table.js';

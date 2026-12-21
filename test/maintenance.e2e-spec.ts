@@ -1,3 +1,4 @@
+import { passwordResets } from '../src/features/password-resets/shell/db/passwordResets.table.js';
 import { preRegistrations } from '../src/features/registrations/shell/db/preRegistrations.table.js';
 import { sessions } from '../src/features/sessions/shell/db/sessions.table.js';
 import { A_PASSWORD, registerAccount } from './helpers/register.js';
@@ -7,7 +8,8 @@ import {
   type TestApp,
 } from './helpers/test-app.js';
 
-const DAY = 24 * 60 * 60_000;
+const MINUTE = 60_000;
+const DAY = 24 * 60 * MINUTE;
 
 describe('maintenance: nightly purge', () => {
   let t: TestApp;
@@ -71,6 +73,30 @@ describe('maintenance: nightly purge', () => {
         })
       ).statusCode,
     ).toBe(200);
+  });
+
+  it('deletes the password resets whose code expired, and keeps the others', async () => {
+    const expired = await registerAccount(t, {
+      email: 'old-reset@example.test',
+      username: 'OldReset',
+    });
+    const fresh = await registerAccount(t, {
+      email: 'new-reset@example.test',
+      username: 'NewReset',
+    });
+    const requestReset = (email: string) =>
+      t.inject({ method: 'POST', url: '/password-resets', payload: { email } });
+    await requestReset('old-reset@example.test');
+    t.clock.advance(15 * MINUTE);
+    await requestReset('new-reset@example.test');
+
+    expect((await purge(`Bearer ${TEST_CRON_SECRET}`)).statusCode).toBe(204);
+
+    const remaining = (await t.db.select().from(passwordResets)).map(
+      (reset) => reset.accountId,
+    );
+    expect(remaining).toContain(fresh.account.id);
+    expect(remaining).not.toContain(expired.account.id);
   });
 
   it('is not documented in the public API', async () => {

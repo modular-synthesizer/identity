@@ -5,7 +5,7 @@ import {
   mailCode,
   mailLayout,
 } from '../../../../mailing/layout.js';
-import { formatCode } from '../../core/shared/confirmationCode.js';
+import { formatCode } from '../../../shared/core/shared/confirmationCode.js';
 
 export interface ConfirmationCodeMailData {
   /** Canonical code (8 characters, no dash). */

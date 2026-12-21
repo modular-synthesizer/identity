@@ -27,7 +27,7 @@ import {
   CODE_RANDOM_BYTES,
   generateCode,
   normalizeCodeInput,
-} from '../core/shared/confirmationCode.js';
+} from '../../shared/core/shared/confirmationCode.js';
 import { preRegistrations } from './db/preRegistrations.table.js';
 import { RegistrationsEffects } from './effect.js';
 import { registrationProblems } from './http/registration.errors.js';

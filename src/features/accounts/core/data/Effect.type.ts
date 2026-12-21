@@ -9,4 +9,10 @@ export type AccountsEffect =
       profile: StoredProfile;
       updatedAt: Date;
     }
-  | { type: 'accounts.account.registrationNoticeSent'; id: string; at: Date };
+  | { type: 'accounts.account.registrationNoticeSent'; id: string; at: Date }
+  | {
+      type: 'accounts.account.updatePassword';
+      id: string;
+      passwordHash: string;
+      updatedAt: Date;
+    };
