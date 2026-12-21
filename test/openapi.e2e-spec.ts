@@ -48,6 +48,8 @@ describe('OpenAPI contract', () => {
       'POST /registrations': 'preRegister',
       'POST /registrations/confirmation': 'confirm',
       'POST /registrations/completion': 'complete',
+      'POST /password-resets': 'requestPasswordReset',
+      'POST /password-resets/completion': 'completePasswordReset',
       'POST /sessions': 'signIn',
       'POST /sessions/current/token': 'refresh',
       'DELETE /sessions/current': 'signOut',
@@ -177,6 +179,8 @@ describe('OpenAPI contract', () => {
               'POST /registrations',
               'POST /registrations/confirmation',
               'POST /registrations/completion',
+              'POST /password-resets',
+              'POST /password-resets/completion',
               'POST /sessions',
               'POST /sessions/current/token',
             ].includes(route),
@@ -193,6 +197,8 @@ describe('OpenAPI contract', () => {
     for (const route of [
       '/registrations',
       '/registrations/confirmation',
+      '/password-resets',
+      '/password-resets/completion',
       '/sessions',
     ]) {
       const body =
