@@ -1,8 +1,8 @@
 # identity
 
-Service d'identité de Synple : inscription avec confirmation d'email, connexion, sessions, profil, et droits d'accès (JWT et rôles).
+Service d'identité de Synple : inscription avec confirmation d'email, connexion, sessions, mot de passe oublié, profil, et droits d'accès (JWT et rôles).
 
-- Spécifications : [v1](docs/specs/identity-v1.md) (comptes et sessions), [v2](docs/specs/identity-v2.md) (JWT et permissions)
+- Spécifications : [v1](docs/specs/identity-v1.md) (comptes et sessions), [v2](docs/specs/identity-v2.md) (JWT et permissions), [v3](docs/specs/identity-v3.md) (mot de passe oublié)
 - Rotation de la clé de signature : [docs/runbooks/jwt-key-rotation.md](docs/runbooks/jwt-key-rotation.md)
 - Contrat d'API : `/docs` (interface Swagger) et `/docs-json` (document OpenAPI)
 
@@ -14,11 +14,15 @@ Le contrat OpenAPI 3.0 est servi partout sur `/docs-json` et `/docs-yaml` (le fr
 
 ## Jetons et permissions
 
-- La connexion et la complétion renvoient un **refresh token** (opaque, la session : 7 jours glissants, 30 jours au plus) et un **JWT d'accès** (EdDSA, 5 minutes). Seul `POST /sessions/current/token` accepte le refresh token ; toutes les autres routes exigent le JWT.
+- La connexion et la complétion renvoient un **refresh token** (opaque, la session : 7 jours glissants, 30 jours au plus) et un **JWT d'accès** (EdDSA, 5 minutes). Seul `POST /sessions/current/token` accepte le refresh token ; les autres routes exigent le JWT, sauf l'inscription, la connexion et la réinitialisation du mot de passe.
 - Le JWT porte `sub`, `username`, `sid`, `jti` et `permissions`, sans email. Tout service le vérifie localement avec les clés publiées sur `/.well-known/jwks.json` (algorithme `EdDSA`, `typ` `at+jwt`, `iss`, `aud`, `exp`). Code : [src/access-tokens/](src/access-tokens/), dont `@RequirePermissions(...)` pour protéger une route.
 - Les permissions sont déclarées dans [permissions.catalog.ts](src/features/authorization/core/data/permissions.catalog.ts) et synchronisées en base au build ; les rôles et leurs permissions s'administrent par l'API. Un retrait de droits s'applique au prochain renouvellement du JWT, en 5 minutes au plus.
 
 Les logs passent par `RedactingLogger` (`src/logging/`), qui masque les emails (`v***@domaine`) dans tout ce qui est écrit ; en production, ils sont au format JSON. Les erreurs inattendues sont décrites sans les paramètres de requête SQL. Les codes, jetons et mots de passe ne sont jamais logués.
+
+## Mot de passe oublié
+
+`POST /password-resets` envoie un code `XXXX-XXXX` (15 minutes, 10 essais) si un compte utilise l'email, et rien sinon ; la réponse est `204` dans les deux cas. `POST /password-resets/completion` prend l'email, le code et le nouveau mot de passe : il ferme toutes les sessions du compte, en ouvre une nouvelle et envoie un mail de notification. Aucun mail ne contient de lien : le code se saisit dans l'application, quelle qu'elle soit. Code : [src/features/password-resets/](src/features/password-resets/).
 
 ## Stack
 
