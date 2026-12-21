@@ -1,7 +1,7 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { Mailer } from '@nestjs/mail';
-import { and, eq, gt, sql } from 'drizzle-orm';
+import { and, eq, gt, lte, sql } from 'drizzle-orm';
 import type { Database } from '../../../database/database.module.js';
 import { describeError } from '../../../logging/redact.js';
 import { sendOrUnavailable } from '../../../mailing/mail.errors.js';
@@ -12,6 +12,16 @@ import { passwordResets } from './db/passwordResets.table.js';
 import { passwordResetProblems } from './http/passwordReset.errors.js';
 import { PasswordChangedMail } from './mail/passwordChanged.mail.js';
 import { ResetCodeMail } from './mail/resetCode.mail.js';
+
+/** Deletes the resets whose code expired. Reused by the nightly maintenance. */
+export async function purgeExpiredPasswordResets(
+  db: Database,
+  expiredAt: Date,
+): Promise<void> {
+  await db
+    .delete(passwordResets)
+    .where(lte(passwordResets.codeExpiresAt, expiredAt));
+}
 
 type Notice = Extract<
   PasswordResetsEffect,
@@ -88,6 +98,8 @@ export class PasswordResetsEffects {
           throw passwordResetProblems['invalid-code']();
         return;
       }
+      case 'passwordResets.reset.purgeExpired':
+        return purgeExpiredPasswordResets(tx, effect.expiredAt);
       case 'passwordResets.code.attemptFailed':
         // Decremented in SQL, so that concurrent attempts are all counted.
         await tx

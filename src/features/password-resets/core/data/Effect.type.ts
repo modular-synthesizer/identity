@@ -10,6 +10,8 @@ export type PasswordResetsEffect =
    * completions) aborts the second.
    */
   | { type: 'passwordResets.reset.consume'; id: string; codeHash: string }
+  /** Deletes every reset whose code expired at that date. */
+  | { type: 'passwordResets.reset.purgeExpired'; expiredAt: Date }
   /** One attempt less on the current code (never below zero). */
   | { type: 'passwordResets.code.attemptFailed'; id: string }
   /** `code` is the clear code: the only effect that carries it, to put it in the mail. */
